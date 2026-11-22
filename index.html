@@ -760,6 +760,9 @@
             .tv-player:not(.is-play){aspect-ratio:4/3}
             .tv-vid{aspect-ratio:4/3}
         }
+            /* barra de progresso neon azul também nos cards da home (com largura mínima para 1 assinatura/voto) */
+        .cmty-bar{height:8px;background:#0B1B40;border:1px solid rgba(47,128,237,.6);box-shadow:0 0 10px -2px rgba(47,128,237,.5)}
+        .cmty-bar i{background:linear-gradient(90deg,#2F80ED,#5CB0FF);box-shadow:0 0 8px #2F80ED,0 0 16px rgba(47,128,237,.8)}
     </style>
 </head>
 <body>
@@ -1656,10 +1659,12 @@
             const box = $('cmty'), it = CM.data[CM.tab] || [];
             const when = t => { const m = Math.floor((Date.now() - t) / 6e4); if (m < 60) return `há ${Math.max(m, 1)} min`; const hr = Math.floor(m / 60); return hr < 24 ? `há ${hr} h` : hr < 24 * 8 ? `há ${Math.floor(hr / 24)} d` : new Date(t).toLocaleDateString('pt-BR'); };
             const num = n => (n || 0).toLocaleString('pt-BR');
+            const MARCOS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 100000];
             const card = x => {
-                const pet = x.tipo === 'peticao', pct = Math.min(100, Math.round((x.n || 0) / (x.meta || 100) * 100)), enc = x.fim && x.fim < new Date().toISOString().slice(0, 10);
-                return `<a class="cmty-card" href="/comunidade.html#${x.tipo}/${esc(x.id)}">${x.img ? `<span class="cmty-th" style="background-image:url(/ci/${esc(x.id)}.jpg)"></span>` : ''}<small><em class="cmty-tag ${pet ? 'p' : 'v'}">${fzIcon(pet ? 'peticao' : 'votacao')}${pet ? 'Petição' : 'Votação'}</em> ${esc(x.autor || 'Assinante')} · ${when(x.t)}</small><strong>${esc(x.titulo)}</strong>`
-                    + (pet ? `<span class="cmty-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="cmty-n"><b>${num(x.n)}</b> de ${num(x.meta || 100)} assinaturas</span>` : `<span class="cmty-n"><b>${num(x.n)}</b> ${x.n === 1 ? 'voto' : 'votos'} · ${enc ? 'encerrada' : 'encerra em ' + String(x.fim || '').split('-').reverse().join('/')}</span>`) + `</a>`;
+                const pet = x.tipo === 'peticao', n = x.n || 0, meta = pet ? (x.meta || 100) : (MARCOS.find(m => m > n) || n || 10), pct = Math.min(100, Math.round(n / meta * 100)), vis = n > 0 ? Math.max(pct, 5) : 0, enc = x.fim && x.fim < new Date().toISOString().slice(0, 10);
+                return `<a class="cmty-card" href="/comunidade.html#${x.tipo}/${esc(x.id)}">${x.img ? `<span class="cmty-th" style="background-image:url(/.netlify/functions/comunidade-img?id=${esc(x.id)}&v=${x.ed || x.t})"></span>` : ''}<small><em class="cmty-tag ${pet ? 'p' : 'v'}">${fzIcon(pet ? 'peticao' : 'votacao')}${pet ? 'Petição' : 'Votação'}</em> ${esc(x.autor || 'Assinante')} · ${when(x.t)}</small><strong>${esc(x.titulo)}</strong>`
+                    + `<span class="cmty-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${vis}%"></i></span>`
+                    + (pet ? `<span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} assinaturas</span>` : `<span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} votos · ${enc ? 'encerrada' : 'encerra em ' + String(x.fim || '').split('-').reverse().join('/')}</span>`) + `</a>`;
             };
             const cta = (txt) => `<div class="cmty-empty">${txt}<br><a class="cmty-cta" href="/comunidade.html">Ir para a Comunidade</a></div>`;
             const cards = CM.bad ? cta('Petições, votações e publicações dos assinantes da Fuzion Insights. Participe e dê voz à sua opinião.')

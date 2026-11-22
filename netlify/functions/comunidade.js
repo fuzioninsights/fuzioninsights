@@ -99,6 +99,11 @@ exports.handler = async (event) => {
         const lista = [].concat(...grupos).sort((a, b) => b.t - a.t).slice(0, 10);
         return out(200, { ok: true, itens: lista }, { 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=90' });
       }
+      if (q.mais) {                    // painel do topo: as mais votadas/assinadas entre as mais recentes de cada tipo
+        const grupos = await Promise.all(TIPOS.map(tp => fbq(tp, `orderBy=${encodeURIComponent('"$key"')}&limitToLast=60`).then(d => Object.keys(d || {}).map(k => pub(tp, k, d[k])))));
+        const lista = [].concat(...grupos).map(it => ({ it, sc: (it.n || 0) + (it.lk || 0) })).sort((a, b) => (b.sc - a.sc) || (b.it.t - a.it.t)).slice(0, 10).map(x => x.it);
+        return out(200, { ok: true, itens: lista }, { 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=120' });
+      }
       const tipo = String(q.tipo || '');
       if (!TIPOS.includes(tipo)) return out(400, { ok: false, erro: 'tipo' });
       if (q.com) {                     // comentários de um item
