@@ -16,6 +16,7 @@ const MAX_DIA = 3;                    // criações por pessoa por dia
 const VOTAR_SO_ASSINANTE = false;     // true = só assinantes assinam/votam/curtem
 const PAGINA = 12;
 const MAX_COM_DIA = 40;           // comentários por pessoa por dia
+const RESERVADOS = ['admin', 'administrador', 'fuzion', 'fuzioninsights', 'fuzion_insights', 'suporte', 'comunidade', 'moderacao', 'redacao', 'root', 'api', 'sistema'];
 
 const H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const out = (code, obj, extra) => ({ statusCode: code, headers: Object.assign({}, H, extra || {}), body: JSON.stringify(obj) });
@@ -56,6 +57,13 @@ async function fbw(path, method, body, headers) {
 const INC = { '.sv': { increment: 1 } };
 const DEC = { '.sv': { increment: -1 } };
 
+// atualiza campos (foto, @usuário) nos itens já publicados por uma pessoa
+async function propaga(uid, campos) {
+  const lista = await fbq(`porautor/${uid}`, 'x=1') || {}, up = {};
+  Object.entries(lista).slice(0, 300).forEach(([id, v]) => { if (v && v.tp) for (const k in campos) up[`${v.tp}/${id}/${k}`] = campos[k] || null; });
+  if (Object.keys(up).length) await fbw('', 'PATCH', up);
+}
+
 // confere o login (token do Firebase Auth) e devolve quem é
 async function quem(token) {
   const u = await (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${KEY}`, {
@@ -84,7 +92,7 @@ async function apelido(uid, fallback, email) {
 
 const pub = (tipo, id, it) => ({
   id, tipo, t: it.t, u: it.u, autor: it.autor || '', titulo: it.titulo || '', texto: it.texto || '',
-  n: it.n || 0, lk: it.lk || 0, cm: it.cm || 0, fv: it.fv || 0, ed: it.ed || 0, meta: it.meta || 0, img: !!it.img, opcoes: it.opcoes ? Object.values(it.opcoes) : undefined,
+  n: it.n || 0, uh: it.uh || '', lk: it.lk || 0, cm: it.cm || 0, fv: it.fv || 0, ed: it.ed || 0, meta: it.meta || 0, img: !!it.img, opcoes: it.opcoes ? Object.values(it.opcoes) : undefined,
   v: it.opcoes ? Object.keys(it.opcoes).map(k => (it.v && it.v[k]) || 0) : undefined, fim: it.fim || ''
 });
 
@@ -94,6 +102,33 @@ exports.handler = async (event) => {
     // ---------- LEITURA PÚBLICA (com cache de borda) ----------
     if (event.httpMethod === 'GET') {
       const q = event.queryStringParameters || {};
+      if (q.perfil) {                  // perfil público: só nome, @usuário, foto e publicações (nunca o e-mail)
+        const ref = String(q.perfil).trim().replace(/^@/, '');
+        let uid = '';
+        if (/^[a-z0-9_]{3,20}$/.test(ref.toLowerCase())) uid = (await fbq(`usuarios/${ref.toLowerCase()}`, 'x=1')) || '';
+        if (!uid && /^[A-Za-z0-9]{10,40}$/.test(ref)) uid = ref;
+        if (!uid) return out(404, { ok: false, erro: 'nao_existe' });
+        const [pf, lista] = await Promise.all([fbq(`perfis/${uid}`, 'x=1').catch(() => null), fbq(`porautor/${uid}`, 'x=1')]);
+        const ids = Object.entries(lista || {}).sort((a, b) => (b[0] < a[0] ? -1 : 1));
+        const itens = (await Promise.all(ids.slice(0, 30).map(([id, v]) => (v && TIPOS.includes(v.tp) ? fbq(`${v.tp}/${id}`, 'x=1').then(it => (it ? pub(v.tp, id, it) : null)) : null)))).filter(Boolean);
+        if (!pf && !itens.length) return out(404, { ok: false, erro: 'nao_existe' });
+        const perfil = { uid, nome: (pf && pf.nome) || (itens[0] && itens[0].autor) || 'Assinante', user: (pf && pf.user) || '', fv: (pf && pf.fv) || 0, n: ids.length };
+        return out(200, { ok: true, perfil, itens }, { 'cache-control': 'public, max-age=0, s-maxage=15, stale-while-revalidate=45' });
+      }
+      if (q.feed) {                    // feed único: todos os tipos juntos (recentes ou mais votados)
+        if (q.feed === 'top') {
+          const pg = Math.max(0, Math.min(20, parseInt(q.p, 10) || 0));
+          const grupos = await Promise.all(TIPOS.map(tp => fbq(tp, `orderBy=${encodeURIComponent('"$key"')}&limitToLast=60`).then(d => Object.keys(d || {}).map(k => pub(tp, k, d[k])))));
+          const rank = [].concat(...grupos).map(it => ({ it, sc: (it.n || 0) + (it.lk || 0) })).sort((a, b) => (b.sc - a.sc) || (b.it.t - a.it.t)).map(x => x.it);
+          return out(200, { ok: true, itens: rank.slice(pg * PAGINA, (pg + 1) * PAGINA), mais: rank.length > (pg + 1) * PAGINA }, { 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=90' });
+        }
+        const antes = /^[0-9a-z]{9,14}$/.test(q.antes || '') ? q.antes : '';
+        let query = `orderBy=${encodeURIComponent('"$key"')}&limitToLast=${PAGINA + 2}`;
+        if (antes) query += `&endAt=${encodeURIComponent(JSON.stringify(antes))}`;
+        const grupos = await Promise.all(TIPOS.map(tp => fbq(tp, query).then(d => Object.keys(d || {}).filter(k => !antes || k < antes).map(k => pub(tp, k, d[k])))));
+        const todos = [].concat(...grupos).sort((a, b) => (a.id < b.id ? 1 : -1));
+        return out(200, { ok: true, itens: todos.slice(0, PAGINA), mais: todos.length > PAGINA }, { 'cache-control': 'public, max-age=0, s-maxage=20, stale-while-revalidate=60' });
+      }
       if (q.recentes) {                // painel do topo: os itens mais recentes de todos os tipos
         const grupos = await Promise.all(TIPOS.map(tp => fbq(tp, `orderBy=${encodeURIComponent('"$key"')}&limitToLast=4`).then(d => Object.keys(d || {}).map(k => pub(tp, k, d[k])))));
         const lista = [].concat(...grupos).sort((a, b) => b.t - a.t).slice(0, 10);
@@ -145,27 +180,38 @@ exports.handler = async (event) => {
       const [meus, criados, perfil, sub, likes] = await Promise.all([
         fbq(`meus/${me.uid}`, 'x=1'), fbq(`porautor/${me.uid}`, 'x=1'), fbq(`perfis/${me.uid}`, 'x=1').catch(() => null), assinante(me.email, me.adm), fbq(`likes/${me.uid}`, 'x=1')
       ]);
-      return out(200, { ok: true, assinante: sub, adm: me.adm, uid: me.uid, nome: (perfil && perfil.nome) || '', fv: (perfil && perfil.fv) || 0, meus: meus || {}, criados: criados || {}, likes: likes || {} });
+      return out(200, { ok: true, assinante: sub, adm: me.adm, uid: me.uid, nome: (perfil && perfil.nome) || '', fv: (perfil && perfil.fv) || 0, user: (perfil && perfil.user) || '', meus: meus || {}, criados: criados || {}, likes: likes || {} });
     }
     if (acao === 'perfil') {
-      const nome = one(b.nome, 30);
-      if (nome.length < 3) return out(400, { ok: false, erro: 'nome' });
-      await fbw(`perfis/${me.uid}`, 'PATCH', { nome });
-      return out(200, { ok: true, nome });
+      const pf = (await fbq(`perfis/${me.uid}`, 'x=1').catch(() => null)) || {};
+      const patch = {};
+      if (b.nome !== undefined) { const nome = one(b.nome, 30); if (nome.length < 3) return out(400, { ok: false, erro: 'nome' }); patch.nome = nome; }
+      let user = pf.user || '';
+      if (b.user !== undefined) {
+        const u = String(b.user || '').trim().replace(/^@/, '').toLowerCase();
+        if (u && !/^[a-z0-9_]{3,20}$/.test(u)) return out(400, { ok: false, erro: 'usuario' });
+        if (u && !me.adm && RESERVADOS.includes(u)) return out(409, { ok: false, erro: 'usuario_em_uso' });
+        if (u !== user) {
+          if (u) {                                         // reserva o @ de forma atômica (só se ainda estiver livre)
+            const r = await fbw(`usuarios/${u}`, 'PUT', me.uid, { 'if-match': 'null_etag' });
+            if (r.status === 412 && (await fbq(`usuarios/${u}`, 'x=1')) !== me.uid) return out(409, { ok: false, erro: 'usuario_em_uso' });
+          }
+          if (user) await fbw(`usuarios/${user}`, 'DELETE');
+          user = u; patch.user = u || null;
+          await propaga(me.uid, { uh: u });
+        }
+      }
+      if (Object.keys(patch).length) await fbw(`perfis/${me.uid}`, 'PATCH', patch);
+      return out(200, { ok: true, nome: patch.nome || pf.nome || '', user });
     }
 
     // ---------- FOTO DE PERFIL ----------
     if (acao === 'foto') {
-      const propaga = async fv => {         // atualiza a foto nos itens já publicados por esta pessoa
-        const lista = await fbq(`porautor/${me.uid}`, 'x=1') || {}, up = {};
-        Object.entries(lista).slice(0, 300).forEach(([id, v]) => { if (v && v.tp) up[`${v.tp}/${id}/fv`] = fv || null; });
-        if (Object.keys(up).length) await fbw('', 'PATCH', up);
-      };
-      if (b.remover) { await fbw(`fotos/${me.uid}`, 'DELETE'); await fbw(`perfis/${me.uid}`, 'PATCH', { fv: null }); await propaga(0); return out(200, { ok: true, fv: 0 }); }
+      if (b.remover) { await fbw(`fotos/${me.uid}`, 'DELETE'); await fbw(`perfis/${me.uid}`, 'PATCH', { fv: null }); await propaga(me.uid, { fv: 0 }); return out(200, { ok: true, fv: 0 }); }
       const foto = String(b.img || '');
       if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(foto) || foto.length > 60000) return out(400, { ok: false, erro: 'imagem' });
       const fv = Date.now();
-      await fbw(`fotos/${me.uid}`, 'PUT', foto); await fbw(`perfis/${me.uid}`, 'PATCH', { fv }); await propaga(fv);
+      await fbw(`fotos/${me.uid}`, 'PUT', foto); await fbw(`perfis/${me.uid}`, 'PATCH', { fv }); await propaga(me.uid, { fv });
       return out(200, { ok: true, fv });
     }
 
@@ -182,6 +228,7 @@ exports.handler = async (event) => {
       const pf = await fbq(`perfis/${me.uid}`, 'x=1').catch(() => null);
       const it = { t: Date.now(), u: me.uid, autor: await apelido(me.uid, me.nome, me.email), n: 0 };
       if (pf && pf.fv) it.fv = pf.fv;
+      if (pf && pf.user) it.uh = pf.user;
       if (tipo === 'post') {
         it.texto = clean(b.texto, 600);
         if (it.texto.length < 5) return out(400, { ok: false, erro: 'curto' });
@@ -211,7 +258,7 @@ exports.handler = async (event) => {
       if (foto) await fbw(`imagens/${id}`, 'PUT', foto);
       await fbw(`${tipo}/${id}`, 'PUT', it);
       await fbw(`porautor/${me.uid}/${id}`, 'PUT', { tp: tipo, ti: (it.titulo || it.texto).slice(0, 80), t: it.t });
-      if (!me.adm) await fbw(`limite/${me.uid}`, 'PUT', { [dia]: ((await fbq(`limite/${me.uid}/${dia}`, 'x=1')) || 0) + 1 });
+      if (!me.adm) await fbw(`limite/${me.uid}`, 'PATCH', { [dia]: ((await fbq(`limite/${me.uid}/${dia}`, 'x=1')) || 0) + 1 });
       return out(200, { ok: true, item: pub(tipo, id, it) });
     }
 

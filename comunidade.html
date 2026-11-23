@@ -191,7 +191,7 @@ body{background:#F2F6FC}
 .cm-ph{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
 .cm-plogo{display:block;width:46px;height:46px;box-shadow:0 0 0 1px #2F80ED,0 0 16px rgba(47,128,237,.7)}
 .cm-pword{display:flex;flex-direction:column;gap:5px;line-height:1}
-.cm-pword b{font:800 1.55rem/1 'Inter',sans-serif;letter-spacing:.05em;color:#8DB8FF;text-shadow:0 0 14px rgba(47,128,237,.65)}
+.cm-pword b{font:800 1.55rem/1 'Inter',sans-serif;letter-spacing:.05em;color:#2F80ED;text-shadow:0 0 14px rgba(47,128,237,.65)}
 .cm-pword b .cur{color:#5CB0FF;margin-left:2px;animation:cmblink 1.1s steps(1) infinite}
 .cm-pword small{font:600 .6rem 'Inter',sans-serif;letter-spacing:.24em;color:#8DB8FF}
 @keyframes cmblink{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
@@ -317,6 +317,117 @@ body{background:#F2F6FC}
 .cm-opt .bar,.cm-opt.mine .bar{background:rgba(47,128,237,.2)}
 .cm-opt .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#2F80ED,#5CB0FF);box-shadow:0 0 10px #2F80ED}
 @media(max-width:560px){.cm-views{margin-left:0;width:100%;order:3}.cm-vw{flex:1;justify-content:center}}
+
+/* ===== v12: feed único, cards estilo rede social (sem arredondamentos), perfil, botões modernos ===== */
+main.cm,.page.cm,main.page.cm{max-width:720px;margin-left:auto;margin-right:auto}
+.cm-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #CBD5E1;background:#fff;margin:1.2rem 0 1rem}
+.cm-tab{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.85rem;border:0;border-bottom:0;background:#fff;color:#475569;font:700 .88rem 'Inter',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;border-radius:0!important;transition:background .15s,color .15s}
+.cm-tab+.cm-tab{border-left:1px solid #CBD5E1}
+.cm-tab:hover{background:#F4F8FF;color:#1D4ED8}
+.cm-tab[aria-selected="true"]{background:#0B1220;color:#fff;border-bottom:0}
+/* botões */
+.cm-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.65rem 1.1rem;background:#1D4ED8;background-image:none;color:#fff;border:1px solid #1D4ED8;box-shadow:none;text-shadow:none;font:600 .86rem/1 'Inter',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;border-radius:0!important;transition:background .15s,border-color .15s,color .15s}
+.cm-btn:hover{background:#1E40AF;border-color:#1E40AF;box-shadow:none;transform:none}
+.cm-btn:active{transform:translateY(1px)}
+.cm-btn.ghost{background:#fff;color:#0F172A;border-color:#CBD5E1}
+.cm-btn.ghost:hover{background:#F1F5F9;border-color:#94A3B8;color:#0F172A}
+.cm-btn.done{background:#EAF2FF;color:#1D4ED8;border-color:#BFD3FF}
+.cm-btn.done:hover{background:#DCEAFF}
+.cm-btn[disabled]{opacity:.55;cursor:default}
+.cm-btn .fz-i{width:1.1em;height:1.1em}
+/* compositor */
+.cm-compose{background:#fff;border:1px solid #D9E2F0;margin-bottom:1rem}
+.cm-cc-top{display:flex;gap:.7rem;align-items:center;padding:.85rem 1rem}
+.cm-prompt{flex:1;min-width:0;text-align:left;padding:.78rem .9rem;background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B;font:500 .9rem 'Inter',sans-serif;cursor:pointer;border-radius:0!important;transition:background .15s,border-color .15s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-prompt:hover{background:#E8EFF9;border-color:#BCCBE3}
+.cm-cbtns{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #E8EEF8}
+.cm-cbtns button{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem .4rem;background:none;border:0;border-right:1px solid #E8EEF8;color:#334155;font:600 .82rem 'Inter',sans-serif;cursor:pointer;border-radius:0!important;transition:background .15s,color .15s}
+.cm-cbtns button:last-child{border-right:0}
+.cm-cbtns button:hover{background:#F4F8FF;color:#1D4ED8}
+.cm-cbtns .fz-i{width:1.2em;height:1.2em}
+.cm-cbtns button:nth-child(1) .fz-i{color:#10B981}.cm-cbtns button:nth-child(2) .fz-i{color:#2F80ED}.cm-cbtns button:nth-child(3) .fz-i{color:#F5B74A}
+/* ordem do feed */
+.cm-sort{display:grid;grid-template-columns:1fr 1fr;border:1px solid #CBD5E1;background:#fff;margin-bottom:1rem}
+.cm-sbtn{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem;background:#fff;border:0;border-bottom:3px solid transparent;font:700 .84rem 'Inter',sans-serif;color:#475569;cursor:pointer;border-radius:0!important;transition:background .15s,color .15s}
+.cm-sbtn+.cm-sbtn{border-left:1px solid #CBD5E1}
+.cm-sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cm-sbtn.on{background:#EAF2FF;color:#1D4ED8;border-bottom-color:#2F80ED}
+.cm-sbtn:hover:not(.on){background:#F4F8FF;color:#1D4ED8}
+/* cartão */
+.cm-card{background:#fff;border:1px solid #D9E2F0;border-top:1px solid #D9E2F0;box-shadow:none;margin:0 0 1rem;padding:0;overflow:visible}
+.cm-ch2{display:flex;align-items:center;gap:.7rem;padding:.85rem .8rem .6rem 1rem}
+.cm-ch2 .cm-who{flex:1;display:flex;flex-direction:row;align-items:center;gap:.7rem;text-decoration:none;min-width:0}
+.cm-ch2 .cm-who>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cm-ch2 .cm-who b{font-size:.9rem;color:#0B1220;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-ch2 .cm-who:hover b{text-decoration:underline}
+.cm-ch2 .cm-who em{font-style:normal;font-size:.72rem;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-ch2 .cm-type{margin-left:0;flex:none}
+.cm-bd{padding:0 1rem .5rem}
+.cm-title{margin:.1rem 0 .7rem}
+.cm-cover{max-width:none;width:100%;margin:.2rem 0 .9rem}
+.cm-sign{width:100%;margin:.9rem 0 .3rem;padding:.8rem}
+.cm-acts2{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #E8EEF8;margin-top:.7rem}
+.cm-acts2 button{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.78rem .4rem;background:none;border:0;border-right:1px solid #E8EEF8;color:#475569;font:600 .82rem 'Inter',sans-serif;cursor:pointer;border-radius:0!important;transition:background .15s,color .15s}
+.cm-acts2 button:last-child{border-right:0}
+.cm-acts2 button:hover{background:#F4F8FF;color:#1D4ED8}
+.cm-acts2 button.on{color:#1D4ED8}
+.cm-acts2 button.on .fz-i{fill:currentColor}
+.cm-acts2 button[disabled]{opacity:.6}
+.cm-acts2 span{font-weight:800;font-variant-numeric:tabular-nums}
+.cm-acts2 em{font-style:normal}
+.cm-acts2 .fz-i{width:1.15em;height:1.15em}
+.cm-com{margin:0;border:0;border-top:1px solid #E8EEF8;background:#F8FAFD;padding:.8rem 1rem}
+.cm-com[hidden]{display:none}
+.cm-cf textarea{min-height:42px}
+/* menu dos três pontinhos */
+.cm-menu{position:relative;flex:none}
+.cm-more3{display:grid;place-items:center;width:36px;height:36px;background:none;border:0;color:#475569;cursor:pointer;border-radius:0!important;transition:background .15s,color .15s}
+.cm-more3 svg{width:20px;height:20px;fill:currentColor}
+.cm-more3:hover,.cm-more3[aria-expanded="true"]{background:#F1F5F9;color:#0B1220}
+.cm-pop{position:absolute;right:0;top:calc(100% + 4px);min-width:190px;background:#fff;border:1px solid #CBD5E1;box-shadow:0 14px 34px -12px rgba(15,23,42,.4);z-index:40;padding:.25rem}
+.cm-pop[hidden]{display:none}
+.cm-pop>*{display:flex;align-items:center;gap:.65rem;width:100%;padding:.62rem .7rem;background:none;border:0;text-align:left;font:600 .84rem 'Inter',sans-serif;color:#0F172A;text-decoration:none;cursor:pointer;border-radius:0!important}
+.cm-pop>*:hover{background:#F1F5F9}
+.cm-pop .danger{color:#B91C1C}.cm-pop .danger:hover{background:#FEF2F2}
+.cm-pop .fz-i,.cm-pop svg{width:1.1em;height:1.1em;flex:none}
+/* painel: autor no card */
+.cm-rc-by{display:flex;align-items:center;gap:.5rem;min-width:0}
+.cm-rc-by em{font-style:normal;font-size:.72rem;font-weight:600;color:#C5D4F0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-av.xs{width:22px;height:22px;font-size:.6rem;box-shadow:none;flex:none}
+/* perfil */
+.cm-pcard{display:flex;gap:1.1rem;align-items:center;background:#fff;border:1px solid #D9E2F0;padding:1.2rem;margin-bottom:1rem;flex-wrap:wrap}
+.cm-pcard.col{flex-direction:column;align-items:stretch;gap:0}
+.cm-pinfo{flex:1;min-width:190px}
+.cm-pinfo h2{margin:0 0 .2rem;font:800 1.4rem/1.2 'Inter',sans-serif;color:#050B18;letter-spacing:-.01em}
+.cm-handle{color:#1D4ED8;font-weight:700;text-decoration:none;font-size:.95rem}
+.cm-handle:hover{text-decoration:underline}
+.cm-pstat{margin:.5rem 0 0;font-size:.85rem;color:#334155}
+.cm-pmut{margin:.35rem 0 0;color:#64748B;font-size:.8rem}
+.cm-pmut em{font-style:normal;opacity:.8}
+.cm-pform{background:#fff;border:1px solid #D9E2F0;padding:1.1rem;margin-bottom:1rem}
+.cm-pform[hidden]{display:none}
+.cm-pform label{display:block;font:700 .74rem 'Inter',sans-serif;margin:.85rem 0 .25rem;color:#334155}
+.cm-pform input:not([type=file]):not([type=checkbox]){width:100%;padding:.68rem .75rem;border:1px solid #BCCBE3;font:500 .92rem 'Inter',sans-serif;border-radius:0!important;background:#fff}
+.cm-pform input:focus{outline:0;border-color:#2F80ED;box-shadow:0 0 0 2px rgba(47,128,237,.18)}
+.cm-pform small{display:block;color:#64748B;font-size:.7rem;margin-top:.3rem}
+.cm-at{display:flex;align-items:stretch}
+.cm-at span{display:grid;place-items:center;padding:0 .8rem;background:#F1F5F9;border:1px solid #BCCBE3;border-right:0;color:#475569;font-weight:700}
+.cm-at input{flex:1}
+.cm-sec{margin:1.5rem 0 .7rem;font:800 .78rem 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#334155}
+.cm-li{padding:.6rem 0;border-bottom:1px solid #EEF2F8;font-size:.86rem;display:flex;gap:.6rem}
+.cm-li:last-child{border-bottom:0}
+.cm-li small{display:block;color:#64748B;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:560px){
+  .cm-acts2 em{font-size:.78rem}
+  .cm-ch2 .cm-type{display:none}
+  .cm-pcard{padding:1rem}
+}
+
+/* correções v12: botão liso (sem textura/brilho antigos) e barra de progresso como bloco */
+.cm-btn{overflow:visible;isolation:auto}
+.cm-btn::before,.cm-btn::after{content:none!important;display:none!important}
+.cm-prog{display:block}
+.cm-btn,.cm-btn:hover,.cm-btn.ghost,.cm-btn.ghost:hover,.cm-btn.done{box-shadow:none!important}
 </style>
 <section class="cm-panel" aria-label="Painel da Comunidade">
     <div class="cm-panel-in">
@@ -332,19 +443,21 @@ body{background:#F2F6FC}
 </section>
 <main class="page cm">
     <div class="cm-tabs" role="tablist" aria-label="Seções da comunidade">
-        <button class="cm-tab" role="tab" data-tab="peticao"><i data-ic="peticao"></i>Petições</button>
-        <button class="cm-tab" role="tab" data-tab="votacao"><i data-ic="votacao"></i>Votações e enquetes</button>
-        <button class="cm-tab" role="tab" data-tab="post"><i data-ic="post"></i>Publicações</button>
-        <button class="cm-tab" role="tab" data-tab="minha"><i data-ic="user"></i>Minha área</button>
+        <button class="cm-tab" role="tab" data-tab="feed"><i data-ic="lines"></i>Feed</button>
+        <button class="cm-tab" role="tab" data-tab="perfil"><i data-ic="user"></i>Meu perfil</button>
     </div>
     <div id="cm-aviso"></div>
     <section id="cm-feed">
-        <div class="cm-bar"><p id="cm-hint"></p><button type="button" class="cm-btn" id="cm-new">+ Criar</button></div>
+        <div class="cm-compose" id="cm-compose"></div>
         <form class="cm-form" id="cm-form" novalidate></form>
+        <div class="cm-sort" role="tablist" aria-label="Ordem do feed">
+            <button type="button" class="cm-sbtn on" role="tab" aria-selected="true" data-sort="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Mais recentes</button>
+            <button type="button" class="cm-sbtn" role="tab" aria-selected="false" data-sort="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 17h4"/></svg>Mais votadas</button>
+        </div>
         <div id="cm-list"></div>
         <div style="text-align:center;margin:1rem 0"><button type="button" class="cm-btn ghost" id="cm-more" hidden>Carregar mais</button></div>
     </section>
-    <section id="cm-me" class="cm-me" hidden></section>
+    <section id="cm-prof" hidden></section>
 </main>
 <footer class="site-footer"><div class="wrap">
         <div class="f-brand"><a class="logo-sq f-logo" href="/" aria-label="Fuzion Insights — página inicial" data-fzlogo></a><div class="f-name"><b>FUZION <span>INSIGHTS</span></b><div class="f-status"><span class="live-dot"></span><span>Redação aberta 24h</span></div></div></div>
@@ -364,14 +477,10 @@ body{background:#F2F6FC}
 <script>
 (() => {
 const API = '/.netlify/functions/comunidade', IMGF = '/.netlify/functions/comunidade-img';
-const TXT = {
-  peticao: { nome: 'Petições', novo: '+ Nova petição', dica: 'Abra uma causa e reúna assinaturas. Cada pessoa assina uma vez.' },
-  votacao: { nome: 'Votações', novo: '+ Nova votação', dica: 'Pergunte à comunidade. Cada pessoa vota uma vez; o resultado aparece depois do voto.' },
-  post: { nome: 'Publicações', novo: '+ Nova publicação', dica: 'Textos curtos para a comunidade. Seja respeitoso: o conteúdo é moderado.' }
-};
 const TIPO_NOME = { peticao: 'Petição', votacao: 'Votação', post: 'Publicação' };
-const ERR = { login: 'Entre na sua conta para continuar.', verificar: 'Confirme o e-mail da sua conta (enviamos um link) para participar.', sem_assinatura: 'Criar é um benefício de assinante.', limite: 'Você atingiu o limite de 3 criações por dia. Volte amanhã.', limite_com: 'Você atingiu o limite de comentários de hoje.', curto: 'Texto muito curto. Escreva um pouco mais.', opcoes: 'Informe pelo menos 2 opções.', ja_votou: 'Você já participou desta.', encerrada: 'Esta votação já foi encerrada.', proibido: 'Você não tem permissão para isso.', nome: 'Use de 3 a 30 caracteres.', imagem: 'Não foi possível usar essa imagem. Tente outra (JPG ou PNG).', nao_existe: 'Este item não existe mais.', regras: 'A comunidade ainda não foi ativada no servidor. Avise a redação.', configuracao: 'O serviço ainda não foi configurado.', rede: 'Sem conexão agora. Tente de novo.', servidor: 'Não foi possível concluir agora. Tente em instantes.' };
-const S = { tab: 'peticao', lists: {}, me: null, plano: null, uid: null, focus: null, rec: null, topv: null, pv: 'rec', com: {}, open: new Set(), exp: new Set(), editing: null, v: +(sessionStorage.getItem('fz_cmv') || 0) };
+const NOVO = { peticao: 'Nova petição', votacao: 'Nova votação', post: 'Nova publicação' };
+const ERR = { login: 'Entre na sua conta para continuar.', verificar: 'Confirme o e-mail da sua conta (enviamos um link) para participar.', sem_assinatura: 'Criar é um benefício de assinante.', limite: 'Você atingiu o limite de 3 criações por dia. Volte amanhã.', limite_com: 'Você atingiu o limite de comentários de hoje.', curto: 'Texto muito curto. Escreva um pouco mais.', opcoes: 'Informe pelo menos 2 opções.', ja_votou: 'Você já participou desta.', encerrada: 'Esta votação já foi encerrada.', proibido: 'Você não tem permissão para isso.', nome: 'O nome precisa ter de 3 a 30 caracteres.', usuario: 'Use de 3 a 20 letras minúsculas, números ou _ (sem espaços).', usuario_em_uso: 'Esse @ já está em uso. Escolha outro.', imagem: 'Não foi possível usar essa imagem. Tente outra (JPG ou PNG).', nao_existe: 'Este item não existe mais.', regras: 'A comunidade ainda não foi ativada no servidor. Avise a redação.', configuracao: 'O serviço ainda não foi configurado.', rede: 'Sem conexão agora. Tente de novo.', servidor: 'Não foi possível concluir agora. Tente em instantes.' };
+const S = { view: 'feed', sort: 'rec', items: [], mais: false, page: 0, ok: false, me: null, plano: null, uid: null, focus: null, prof: null, rec: null, topv: null, pv: 'rec', com: {}, open: new Set(), exp: new Set(), form: null, v: +(sessionStorage.getItem('fz_cmv') || 0) };
 const $c = id => document.getElementById(id);
 const bump = () => { S.v = Date.now(); try { sessionStorage.setItem('fz_cmv', S.v); } catch (e) {} };   // depois de uma ação sua, ignora o cache de borda
 const qv = () => S.v ? '&v=' + S.v : '';
@@ -382,6 +491,8 @@ const num = n => (n || 0).toLocaleString('pt-BR');
 const imgUrl = it => `${IMGF}?id=${it.id}&v=${it.ed || it.t}`;
 const avUrl = (u, fv) => `${IMGF}?av=${encodeURIComponent(u)}&v=${fv}`;
 const avHTML = (u, nome, fv, cls) => `<span class="cm-av${cls ? ' ' + cls : ''}">${esc((nome || '?').trim().charAt(0).toUpperCase())}${fv ? `<img src="${avUrl(u, fv)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+const refOf = it => it.uh || it.u;
+const ICO_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
 
 async function api(body) {
   const token = await FZAuth.token();
@@ -391,30 +502,28 @@ async function api(body) {
     return await r.json().catch(() => ({ ok: false, erro: 'servidor' }));
   } catch (e) { return { ok: false, erro: 'rede' }; }
 }
-async function ensureLogin() {
-  if (FZAuth.user && await FZAuth.token()) return true;
-  const u = await FZAuth.open(); return !!(u && (FZAuth.user || u));
-}
+async function ensureLogin() { if (FZAuth.user && await FZAuth.token()) return true; const u = await FZAuth.open(); return !!(u && (FZAuth.user || u)); }
 const say = (e, fallback) => toast(ERR[e] || fallback || ERR.servidor);
 
 /* ---------- carregar dados ---------- */
 async function loadMe() {
   S.me = null; S.plano = null;
-  const tk = await FZAuth.token(); if (!tk) return;
+  const tk = await FZAuth.token(); if (!tk) { S.uid = null; return; }
   S.uid = FZAuth.user && FZAuth.user.uid;
   const [m, p] = await Promise.all([api({ acao: 'minha' }), FZAuth.status()]);
   if (m.ok) { S.me = m; S.uid = m.uid; }
   S.plano = p && p.ok ? p : null;
 }
-async function loadList(tab, more) {
-  const L = S.lists[tab] = S.lists[tab] || { itens: [], mais: false, ok: false };
-  const last = more && L.itens.length ? L.itens[L.itens.length - 1].id : '';
+async function loadFeed(more) {
+  const url = S.sort === 'rec'
+    ? `${API}?feed=rec${more && S.items.length ? '&antes=' + S.items[S.items.length - 1].id : ''}${qv()}`
+    : `${API}?feed=top&p=${more ? S.page + 1 : 0}${qv()}`;
   try {
-    const r = await fetch(`${API}?tipo=${tab}${last ? '&antes=' + last : ''}${qv()}`);
-    const d = await r.json();
+    const d = await (await fetch(url)).json();
     if (!d.ok) { $c('cm-aviso').innerHTML = `<div class="cm-note">${esc(ERR[d.erro] || ERR.servidor)}</div>`; return; }
     $c('cm-aviso').innerHTML = '';
-    L.itens = more ? L.itens.concat(d.itens) : d.itens; L.mais = d.mais; L.ok = true;
+    if (S.sort === 'top') S.page = more ? S.page + 1 : 0;
+    S.items = more ? S.items.concat(d.itens) : d.itens; S.mais = d.mais; S.ok = true;
   } catch (e) { $c('cm-aviso').innerHTML = `<div class="cm-note">${esc(ERR.rede)}</div>`; }
 }
 async function loadFocus(tipo, id) {
@@ -424,18 +533,21 @@ async function loadFocus(tipo, id) {
 async function loadCom(id, tipo) {
   try { const d = await (await fetch(`${API}?tipo=${tipo}&id=${id}&com=1${qv()}`)).json(); S.com[id] = d.ok ? d.itens : []; } catch (e) { S.com[id] = []; }
 }
+async function loadProf(ref) {
+  try { const d = await (await fetch(`${API}?perfil=${encodeURIComponent(ref)}${qv()}`)).json(); S.prof = d.ok ? d : null; } catch (e) { S.prof = null; }
+}
 
-/* ---------- painel do topo: o que há de mais recente ---------- */
+/* ---------- painel do topo ---------- */
 const MARCOS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 100000];
 const prog = it => {   // petição: meta definida; votação: próximo marco (10, 25, 50, 100…)
   if (it.tipo === 'post') return null;
   const n = it.n || 0, meta = it.tipo === 'peticao' ? (it.meta || 100) : (MARCOS.find(m => m > n) || n || 10);
   const pct = Math.min(100, Math.round(n / meta * 100));
-  return { n, meta, pct, vis: n > 0 ? Math.max(pct, 5) : 0, un: it.tipo === 'peticao' ? (n === 1 ? 'assinatura' : 'assinaturas') : (n === 1 ? 'voto' : 'votos') };
+  return { n, meta, pct, vis: n > 0 ? Math.max(pct, 5) : 0, un: it.tipo === 'peticao' ? 'assinaturas' : 'votos' };
 };
 const barHTML = (p, cls) => `<span class="${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.vis}%"></i></span>`;
-const recTxt = it => { const p = prog(it); return p ? `<b>${num(p.n)}</b> de ${num(p.meta)} ${p.un === 'assinatura' ? 'assinaturas' : (p.un === 'voto' ? 'votos' : p.un)}` : `${num(it.n)} ${it.n === 1 ? 'curtida' : 'curtidas'}`; };
-const recCard = it => `<a class="cm-rc" href="#${it.tipo}/${it.id}" data-open="${it.tipo}/${it.id}"><span class="cm-rc-img">${it.img ? `<img src="${imgUrl(it)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="cm-rc-ph">${fzIcon(it.tipo)}</span><em class="cm-rc-t ${it.tipo}">${TIPO_NOME[it.tipo].toUpperCase()}</em></span><span class="cm-rc-b"><b>${esc(it.titulo || it.texto)}</b>${prog(it) ? barHTML(prog(it), 'cm-rc-pg') : ''}<small><span>${recTxt(it)}</span><em>${fmt(it.t)}</em></small></span></a>`;
+const recTxt = it => { const p = prog(it); return p ? `<b>${num(p.n)}</b> de ${num(p.meta)} ${p.un}` : `${num(it.n)} ${it.n === 1 ? 'curtida' : 'curtidas'}`; };
+const recCard = it => `<a class="cm-rc" href="#${it.tipo}/${it.id}" data-open="${it.tipo}/${it.id}"><span class="cm-rc-img">${it.img ? `<img src="${imgUrl(it)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="cm-rc-ph">${fzIcon(it.tipo)}</span><em class="cm-rc-t ${it.tipo}">${TIPO_NOME[it.tipo].toUpperCase()}</em></span><span class="cm-rc-b"><span class="cm-rc-by">${avHTML(it.u, it.autor, it.fv, 'xs')}<em>${esc(it.autor || 'Assinante')}</em></span><b>${esc(it.titulo || it.texto)}</b>${prog(it) ? barHTML(prog(it), 'cm-rc-pg') : ''}<small><span>${recTxt(it)}</span><em>${fmt(it.t)}</em></small></span></a>`;
 let autoTm = 0, pausado = false;
 function paintPanel() {
   const tr = $c('cm-track'), dots = $c('cm-dots'), L = S.pv === 'rec' ? S.rec : S.topv;
@@ -477,13 +589,12 @@ document.querySelector('.cm-views').addEventListener('click', e => {
 }
 async function openItem(tipo, id) {
   await loadFocus(tipo, id); if (!S.focus) return;
-  S.tab = tipo; history.replaceState(null, '', `#${tipo}/${id}`); paintTop();
-  if (!S.lists[tipo] || !S.lists[tipo].ok) await loadList(tipo);
-  paintList(); $c('cm-feed').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  S.view = 'feed'; history.replaceState(null, '', `#${tipo}/${id}`); paintTabs(); if (!S.ok) await loadFeed(); paintFeed();
+  $c('cm-compose').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ---------- compartilhar + link direto ---------- */
-const findItem = id => (S.focus && S.focus.id === id) ? S.focus : ((S.lists[S.tab] || {}).itens || []).find(x => x.id === id);
+/* ---------- compartilhar ---------- */
+const findItem = id => (S.focus && S.focus.id === id) ? S.focus : (S.items.find(x => x.id === id) || ((S.prof && S.prof.itens) || []).find(x => x.id === id));
 const linkOf = it => `${location.origin}/c/${it.tipo}/${it.id}`;
 function toggleShare(btn) {
   const art = btn.closest('.cm-card'), old = art.querySelector('.share-bar'); if (old) { old.remove(); return; }
@@ -494,12 +605,12 @@ function toggleShare(btn) {
   bar.innerHTML = '<span class="share-lbl">Divulgue dentro e fora da Comunidade</span>' + (navigator.share ? `<button type="button" class="sh-btn pill main" data-native>${ICON.share}<span>Enviar</span></button>` : '') +
     nets.map(n => `<a class="sh-btn ${n[0]}" href="${n[3]}" target="_blank" rel="noopener" aria-label="Compartilhar no ${n[1]}" title="${n[1]}">${ICON[n[2]]}<span>${n[1]}</span></a>`).join('') +
     `<button type="button" class="sh-btn pill" data-copy title="Copiar link">${ICON.link}<span>Copiar link</span></button>`;
-  art.querySelector('.cm-foot').before(bar);
+  art.querySelector('.cm-com').before(bar);
   bar.querySelector('[data-copy]').onclick = () => copyText(url, 'Link copiado!');
   const nb = bar.querySelector('[data-native]'); if (nb) nb.onclick = () => navigator.share({ title: t, text: msg, url }).catch(() => {});
 }
 
-/* ---------- cartões ---------- */
+/* ---------- cartões (estilo rede social) ---------- */
 const mark = id => S.me && S.me.meus && S.me.meus[id];
 const liked = it => it.tipo === 'post' ? !!mark(it.id) : !!(S.me && S.me.likes && S.me.likes[it.id]);
 const likeN = it => it.tipo === 'post' ? (it.n || 0) : (it.lk || 0);
@@ -508,50 +619,61 @@ const txtOf = it => it.texto ? `<div class="cm-txt${S.exp.has(it.id) ? ' open' :
 function comHTML(it) {
   const L = S.com[it.id]; if (!L) return '<p class="cm-cl">Carregando…</p>';
   const adm = !!(S.me && S.me.adm), own = !!S.uid && it.u === S.uid;
-  return `<div class="cm-clist">${L.length ? L.map(c => `<div class="cm-c">${avHTML(c.u, c.autor, c.fv, 'sm')}<div class="cm-cb"><div class="cm-ch"><b>${esc(c.autor || 'Assinante')}</b><small>${fmt(c.t)}</small>${(adm || own || (S.uid && c.u === S.uid)) ? `<button type="button" class="lk" data-a="delc" data-id="${it.id}" data-c="${c.id}">Excluir</button>` : ''}</div><p>${esc(c.texto)}</p></div></div>`).join('') : '<p class="cm-cl">Ainda não há comentários. Seja o primeiro a comentar.</p>'}</div>
-    <form class="cm-cf" data-id="${it.id}"><textarea maxlength="400" rows="2" placeholder="Escreva um comentário…" aria-label="Comentário"></textarea><button type="submit" class="cm-btn">Comentar</button></form>`;
+  return `<div class="cm-clist">${L.length ? L.map(c => `<div class="cm-c"><a href="#u/${esc(c.u)}">${avHTML(c.u, c.autor, c.fv, 'sm')}</a><div class="cm-cb"><div class="cm-ch"><a href="#u/${esc(c.u)}"><b>${esc(c.autor || 'Assinante')}</b></a><small>${fmt(c.t)}</small>${(adm || own || (S.uid && c.u === S.uid)) ? `<button type="button" class="lk" data-a="delc" data-id="${it.id}" data-c="${c.id}">Excluir</button>` : ''}</div><p>${esc(c.texto)}</p></div></div>`).join('') : '<p class="cm-cl">Ainda não há comentários. Seja o primeiro a comentar.</p>'}</div>
+    <form class="cm-cf" data-id="${it.id}"><textarea maxlength="400" rows="1" placeholder="Escreva um comentário…" aria-label="Comentário"></textarea><button type="submit" class="cm-btn">Comentar</button></form>`;
+}
+function menuHTML(it, own, adm) {
+  const mail = `mailto:fuzioninsights@gmail.com?subject=${encodeURIComponent('Denúncia de conteúdo da comunidade')}&body=${encodeURIComponent('Tipo: ' + it.tipo + '\nCódigo: ' + it.id + '\n\nMotivo:')}`;
+  return `<div class="cm-menu"><button type="button" class="cm-more3" data-a="menu" data-id="${it.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções">${ICO_MORE}</button><div class="cm-pop" role="menu" hidden>`
+    + (own || adm ? `<button type="button" role="menuitem" data-a="edit" data-id="${it.id}">${fzIcon('edit')}Editar</button><button type="button" role="menuitem" class="danger" data-a="del" data-id="${it.id}">${fzIcon('trash')}Excluir</button>` : '')
+    + `<button type="button" role="menuitem" data-a="copy" data-id="${it.id}">${ICON.link}Copiar link</button>` + (own ? '' : `<a role="menuitem" href="${mail}">${fzIcon('flag')}Denunciar</a>`) + '</div></div>';
 }
 function card(it) {
   const mine = mark(it.id), own = !!S.uid && it.u === S.uid, adm = !!(S.me && S.me.adm);
-  let body = '';
+  let body = '', sign = '';
   if (it.tipo === 'peticao') {
     const p = prog(it);
-    body = `<h3 class="cm-title">${esc(it.titulo)}</h3>${coverOf(it)}${txtOf(it)}${barHTML(p, 'cm-prog')}<div class="cm-cnt"><span class="cm-pct">${p.pct}%</span><b>${num(p.n)}</b> de ${num(p.meta)} assinaturas</div>`;
+    body = `<h3 class="cm-title">${esc(it.titulo)}</h3>${txtOf(it)}${coverOf(it)}${barHTML(p, 'cm-prog')}<div class="cm-cnt"><span class="cm-pct">${p.pct}%</span><b>${num(p.n)}</b> de ${num(p.meta)} assinaturas</div>`;
+    sign = `<button type="button" class="cm-btn cm-sign${mine ? ' done' : ''}" data-a="${mine ? 'des' : 'sign'}" data-id="${it.id}">${mine ? fzIcon('check') + 'Você assinou' : fzIcon('peticao') + 'Assinar petição'}</button>`;
   } else if (it.tipo === 'votacao') {
-    const enc = it.fim && it.fim < hoje(), total = (it.v || []).reduce((a, b) => a + b, 0), showRes = !!mine || enc || own;
-    body = `<h3 class="cm-title">${esc(it.titulo)}</h3>${coverOf(it)}${txtOf(it)}` + (it.opcoes || []).map((o, i) => {
+    const enc = it.fim && it.fim < hoje(), total = (it.v || []).reduce((a, b) => a + b, 0), showRes = !!mine || enc || own, p = prog(it);
+    body = `<h3 class="cm-title">${esc(it.titulo)}</h3>${txtOf(it)}${coverOf(it)}` + (it.opcoes || []).map((o, i) => {
       const v = (it.v || [])[i] || 0, pct = total ? Math.round(v * 100 / total) : 0, vw = v > 0 ? Math.max(pct, 4) : 0;
       return showRes ? `<div class="cm-opt res${mine && mine.v === i ? ' mine' : ''}"><i class="bar" style="width:${vw}%"></i><span><em style="font-style:normal">${esc(o)}${mine && mine.v === i ? ' ✓' : ''}</em><b>${pct}% · ${num(v)}</b></span></div>`
         : `<button type="button" class="cm-opt" data-a="vote" data-id="${it.id}" data-op="${i}"><span>${esc(o)}</span></button>`;
-    }).join('') + `${barHTML(prog(it), 'cm-prog')}<div class="cm-cnt"><span class="cm-pct">${prog(it).pct}%</span><b>${num(total)}</b> de ${num(prog(it).meta)} votos · ${enc ? '<span class="cm-end">Encerrada</span>' : 'encerra em ' + dmy(it.fim)}</div>`;
-  } else {
-    body = `${coverOf(it)}${txtOf(it)}`;
-  }
-  const sign = it.tipo === 'peticao' ? `<button type="button" class="cm-btn${mine ? ' done' : ''}" data-a="${mine ? 'des' : 'sign'}" data-id="${it.id}">${mine ? fzIcon('check') + 'Você assinou' : fzIcon('peticao') + 'Assinar petição'}</button>` : '';
-  const acts = `<div class="cm-acts">${sign}<button type="button" class="cm-ic${liked(it) ? ' on' : ''}" data-a="like" data-id="${it.id}" aria-pressed="${liked(it)}" title="Curtir">${fzIcon('heart')}<span>${num(likeN(it))}</span><em>${liked(it) ? 'Curtido' : 'Curtir'}</em></button><button type="button" class="cm-ic${S.open.has(it.id) ? ' on' : ''}" data-a="com" data-id="${it.id}" aria-expanded="${S.open.has(it.id)}" title="Comentários">${fzIcon('lines')}<span>${num(it.cm)}</span><em>Comentar</em></button><button type="button" class="cm-ic" data-a="share" data-id="${it.id}" title="Compartilhar">${fzIcon('share')}<em>Compartilhar</em></button></div>`;
-  const sub = `mailto:fuzioninsights@gmail.com?subject=${encodeURIComponent('Denúncia de conteúdo da comunidade')}&body=${encodeURIComponent('Tipo: ' + it.tipo + '\nCódigo: ' + it.id + '\n\nMotivo:')}`;
-  return `<article class="cm-card" id="i-${it.id}" data-t="${it.tipo}"><div class="cm-meta">${avHTML(it.u, it.autor, it.fv)}<span class="cm-who"><b>${esc(it.autor || 'Assinante')}</b><em>${fmt(it.t)}${it.ed ? ' · editado' : ''}</em></span><em class="cm-type ${it.tipo}">${fzIcon(it.tipo)}${TIPO_NOME[it.tipo]}</em></div>${body}${acts}<div class="cm-com"${S.open.has(it.id) ? '' : ' hidden'}>${S.open.has(it.id) ? comHTML(it) : ''}</div>
-    <div class="cm-foot"><a href="${sub}">${fzIcon('flag')}Denunciar</a>${own || adm ? `<span class="cm-own"><button type="button" class="lk" data-a="edit" data-id="${it.id}">${fzIcon('edit')}Editar</button><button type="button" class="lk" data-a="del" data-id="${it.id}">${fzIcon('trash')}Excluir</button></span>` : ''}</div></article>`;
+    }).join('') + `${barHTML(p, 'cm-prog')}<div class="cm-cnt"><span class="cm-pct">${p.pct}%</span><b>${num(total)}</b> de ${num(p.meta)} votos · ${enc ? '<span class="cm-end">Encerrada</span>' : 'encerra em ' + dmy(it.fim)}</div>`;
+  } else body = `${txtOf(it)}${coverOf(it)}`;
+  const acts = `<div class="cm-acts2"><button type="button" class="${liked(it) ? 'on' : ''}" data-a="like" data-id="${it.id}" aria-pressed="${liked(it)}">${fzIcon('heart')}<span>${num(likeN(it))}</span><em>${liked(it) ? 'Curtido' : 'Curtir'}</em></button><button type="button" class="${S.open.has(it.id) ? 'on' : ''}" data-a="com" data-id="${it.id}" aria-expanded="${S.open.has(it.id)}">${fzIcon('lines')}<span>${num(it.cm)}</span><em>Comentar</em></button><button type="button" data-a="share" data-id="${it.id}">${fzIcon('share')}<em>Compartilhar</em></button></div>`;
+  return `<article class="cm-card" id="i-${it.id}" data-t="${it.tipo}"><header class="cm-ch2"><a class="cm-who" href="#u/${esc(refOf(it))}">${avHTML(it.u, it.autor, it.fv)}<span><b>${esc(it.autor || 'Assinante')}</b><em>${it.uh ? '@' + esc(it.uh) + ' · ' : ''}${fmt(it.t)}${it.ed ? ' · editado' : ''}</em></span></a><em class="cm-type ${it.tipo}">${fzIcon(it.tipo)}${TIPO_NOME[it.tipo]}</em>${menuHTML(it, own, adm)}</header><div class="cm-bd">${body}${sign}</div>${acts}<div class="cm-com"${S.open.has(it.id) ? '' : ' hidden'}>${S.open.has(it.id) ? comHTML(it) : ''}</div></article>`;
 }
 function clampCheck(root) {   // mostra "Ler mais" só onde o texto passa de 3 linhas
   (root || document).querySelectorAll('.cm-txt').forEach(w => { const p = w.querySelector('p'), b = w.querySelector('.cm-lm'); if (!p || !b) return; b.hidden = !(w.classList.contains('open') || p.scrollHeight > p.clientHeight + 2); });
 }
 function updCard(id) {
-  const it = findItem(id), art = $c('i-' + id); if (!it || !art) return paintList();
+  const it = findItem(id), art = $c('i-' + id); if (!it || !art) return S.view === 'feed' ? paintFeed() : paintProf();
   const t = document.createElement('template'); t.innerHTML = card(it); const n = t.content.firstElementChild; art.replaceWith(n); clampCheck(n);
 }
-function paintList() {
-  const L = S.lists[S.tab];
-  const fo = S.focus && S.focus.tipo === S.tab ? S.focus : null;
-  const head = fo ? `<div class="cm-focus"><span>Você abriu um item compartilhado.</span><a href="#${S.tab}" id="cm-all">Ver todas as ${esc(TXT[S.tab].nome.toLowerCase())}</a></div>${card(fo)}` : '';
-  if (fo && L && L.ok) L.itens = L.itens.filter(x => x.id !== fo.id);
-  $c('cm-list').innerHTML = head + (!L || !L.ok ? '<p style="color:var(--muted)">Carregando…</p>' : L.itens.length ? L.itens.map(card).join('') : fo ? '' : '<div class="cm-empty">Ainda não há nada por aqui. Seja o primeiro a criar!</div>');
-  if (fo && fo.tipo === 'peticao') { const sb = document.querySelector(`#i-${fo.id} [data-a=share]`); if (sb && !document.querySelector(`#i-${fo.id} .share-bar`)) toggleShare(sb); }
-  const all = $c('cm-all'); if (all) all.onclick = e => { e.preventDefault(); S.focus = null; history.replaceState(null, '', '#' + S.tab); paintList(); };
-  $c('cm-more').hidden = !(L && L.mais);
-  clampCheck($c('cm-list'));
-  S.open.forEach(id => { if (!S.com[id] && $c('i-' + id)) { const it = findItem(id); if (it) loadCom(id, it.tipo).then(() => updCard(id)); } });
+function reopenCom() { S.open.forEach(id => { if (!S.com[id] && $c('i-' + id)) { const it = findItem(id); if (it) loadCom(id, it.tipo).then(() => updCard(id)); } }); }
+
+/* ---------- feed ---------- */
+function paintCompose() {
+  const U = FZAuth.user, nome = (S.me && S.me.nome) || (U && (U.displayName || U.email)) || '', first = String(nome).split(' ')[0].split('@')[0];
+  $c('cm-compose').innerHTML = `<div class="cm-cc-top">${avHTML(S.uid, nome, S.me && S.me.fv)}<button type="button" class="cm-prompt" data-new="post">${U ? `No que você está pensando, ${esc(first)}?` : 'Entre para participar da comunidade'}</button></div>
+    <div class="cm-cbtns"><button type="button" data-new="post">${fzIcon('post')}Publicação</button><button type="button" data-new="peticao">${fzIcon('peticao')}Petição</button><button type="button" data-new="votacao">${fzIcon('votacao')}Votação</button></div>`;
 }
+function paintFeed() {
+  paintCompose();
+  document.querySelectorAll('.cm-sbtn').forEach(b => { const on = b.dataset.sort === S.sort; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  const fo = S.focus;
+  const head = fo ? `<div class="cm-focus"><span>Você abriu um item compartilhado.</span><a href="#feed" id="cm-all">Ver o feed completo</a></div>${card(fo)}` : '';
+  const lista = S.items.filter(x => !fo || x.id !== fo.id);
+  $c('cm-list').innerHTML = head + (!S.ok ? '<p style="color:var(--muted)">Carregando…</p>' : lista.length ? lista.map(card).join('') : fo ? '' : '<div class="cm-empty">Ainda não há nada por aqui. Seja o primeiro a publicar!</div>');
+  if (fo && fo.tipo === 'peticao') { const sb = document.querySelector(`#i-${fo.id} [data-a=share]`); if (sb && !document.querySelector(`#i-${fo.id} .share-bar`)) toggleShare(sb); }
+  const all = $c('cm-all'); if (all) all.onclick = e => { e.preventDefault(); S.focus = null; history.replaceState(null, '', '#feed'); paintFeed(); };
+  $c('cm-more').hidden = !S.mais; clampCheck($c('cm-list')); reopenCom();
+}
+document.querySelectorAll('.cm-sbtn').forEach(b => b.onclick = async () => { if (S.sort === b.dataset.sort) return; S.sort = b.dataset.sort; S.ok = false; S.items = []; paintFeed(); await loadFeed(); paintFeed(); });
+$c('cm-more').onclick = async () => { await loadFeed(true); paintFeed(); };
 
 /* ---------- imagens: capa 16:9 e foto de perfil quadrada ---------- */
 function loadImg(file) { const url = URL.createObjectURL(file); return new Promise((res, rej) => { const i = new Image(); i.onload = () => { URL.revokeObjectURL(url); res(i); }; i.onerror = () => { URL.revokeObjectURL(url); rej(); }; i.src = url; }); }
@@ -576,7 +698,7 @@ async function toSquare(file, size) {   // foto de perfil: quadrada, bem leve (a
 }
 
 /* ---------- formulário (criar e editar) ---------- */
-let FOTO = '', SEMIMG = false;
+let FOTO = '';
 const pickHTML = it => `<label for="f-i">Imagem de capa (opcional, formato 16:9)</label><div class="cm-pick">${it && it.img ? `<img id="f-cur" src="${imgUrl(it)}" alt="" onerror="this.remove()">` : ''}<img id="f-ip" alt="" hidden><input id="f-i" type="file" accept="image/jpeg,image/png,image/webp">${it && it.img ? '<label class="cm-chk"><input type="checkbox" id="f-rm"> Remover a imagem atual</label>' : ''}</div><small>Cortamos e reduzimos a imagem automaticamente em 16:9. Use só imagens que você tem direito de publicar.</small>`;
 function formHTML(tab, it) {
   const v = k => it ? esc(it[k] || '') : '';
@@ -587,8 +709,8 @@ function formHTML(tab, it) {
   return `<label for="f-x">Sua publicação</label><textarea id="f-x" maxlength="600" placeholder="Compartilhe uma ideia, pergunta ou aviso (até 600 caracteres)">${v('texto')}</textarea>${pickHTML(it)}`;
 }
 function openForm(tab, it) {
-  const f = $c('cm-form'); S.editing = it || null; FOTO = ''; SEMIMG = false;
-  f.innerHTML = `<h4 class="cm-fh">${it ? 'Editar ' + TIPO_NOME[tab].toLowerCase() : TXT[tab].novo.replace('+ ', '')}</h4>` + formHTML(tab, it) + `<div class="cm-act"><button class="cm-btn" type="submit" id="f-go">${it ? 'Salvar alterações' : 'Publicar'}</button><button class="cm-btn ghost" type="button" id="f-cancel">Cancelar</button><small>${it ? 'Alterações ficam marcadas como “editado”.' : 'Sem links suspeitos, ofensas ou dados pessoais. Limite de 3 criações por dia.'}</small></div>`;
+  const f = $c('cm-form'); S.form = { tipo: tab, it: it || null }; FOTO = '';
+  f.innerHTML = `<h4 class="cm-fh">${it ? 'Editar ' + TIPO_NOME[tab].toLowerCase() : NOVO[tab]}</h4>` + formHTML(tab, it) + `<div class="cm-act"><button class="cm-btn" type="submit" id="f-go">${it ? 'Salvar alterações' : 'Publicar'}</button><button class="cm-btn ghost" type="button" id="f-cancel">Cancelar</button><small>${it ? 'Alterações ficam marcadas como “editado”.' : 'Sem links suspeitos, ofensas ou dados pessoais. Limite de 3 criações por dia.'}</small></div>`;
   f.classList.add('on');
   const fi = $c('f-i'); if (fi) fi.onchange = async () => {
     const pv = $c('f-ip'); FOTO = ''; pv.hidden = true; const file = fi.files[0]; if (!file) return;
@@ -596,37 +718,49 @@ function openForm(tab, it) {
     FOTO = j; pv.src = j; pv.hidden = false; const cur = $c('f-cur'); if (cur) cur.hidden = true; const rm = $c('f-rm'); if (rm) rm.checked = false;
   };
   const add = $c('f-addop'); if (add) add.onclick = () => { const w = $c('f-ops'); if (w.children.length < 6) { const i = document.createElement('input'); i.maxLength = 60; i.placeholder = 'Opção ' + (w.children.length + 1); w.appendChild(i); } if (w.children.length >= 6) add.hidden = true; };
-  $c('f-cancel').onclick = () => { f.classList.remove('on'); S.editing = null; };
+  $c('f-cancel').onclick = () => { f.classList.remove('on'); S.form = null; };
   f.scrollIntoView({ behavior: 'smooth', block: 'start' }); (f.querySelector('input,textarea') || f).focus();
 }
 $c('cm-form').addEventListener('submit', async e => {
-  e.preventDefault(); const tab = S.tab, ed = S.editing, g = id => ($c(id) ? $c(id).value : '');
-  const b = ed ? { acao: 'editar', tipo: ed.tipo, id: ed.id } : { acao: 'criar', tipo: tab };
-  if (tab !== 'post') b.titulo = g('f-t'); b.texto = g('f-x');
-  if (tab === 'peticao') b.meta = g('f-m');
-  if (!ed && tab === 'votacao') { b.opcoes = [...document.querySelectorAll('#f-ops input')].map(i => i.value); b.dias = g('f-d'); }
+  e.preventDefault(); if (!S.form) return;
+  const { tipo, it: ed } = S.form, g = id => ($c(id) ? $c(id).value : '');
+  const b = ed ? { acao: 'editar', tipo, id: ed.id } : { acao: 'criar', tipo };
+  if (tipo !== 'post') b.titulo = g('f-t'); b.texto = g('f-x');
+  if (tipo === 'peticao') b.meta = g('f-m');
+  if (!ed && tipo === 'votacao') { b.opcoes = [...document.querySelectorAll('#f-ops input')].map(i => i.value); b.dias = g('f-d'); }
   if (FOTO) b.img = FOTO; else if (ed && $c('f-rm') && $c('f-rm').checked) b.semimg = true;
   const btn = $c('f-go'); btn.disabled = true;
   const r = await api(b); btn.disabled = false;
   if (!r.ok) return say(r.erro);
-  $c('cm-form').classList.remove('on'); S.editing = null; bump();
+  $c('cm-form').classList.remove('on'); S.form = null; bump();
   if (ed) {
-    const novo = r.item; [S.focus, ...Object.values(S.lists).flatMap(L => L.itens)].filter(x => x && x.id === ed.id).forEach(x => Object.assign(x, novo, { img: !!novo.img }));
-    toast('Alterações salvas.'); paintList(); loadRecentes(); return;
+    const novo = r.item; [S.focus, ...S.items, ...((S.prof && S.prof.itens) || [])].filter(x => x && x.id === ed.id).forEach(x => Object.assign(x, novo, { img: !!novo.img }));
+    toast('Alterações salvas.'); S.view === 'feed' ? paintFeed() : paintProf(); loadRecentes(); return;
   }
-  toast('Publicado! Divulgue o link abaixo.');
-  await loadMe(); await loadList(tab); paintList(); paintTop(); loadRecentes();
+  toast('Publicado! Divulgue o link abaixo.'); S.sort = 'rec'; S.focus = null; S.prof = null;
+  await loadMe(); await loadFeed(); if (S.view !== 'feed') await route(); else paintFeed(); loadRecentes();
   { const nb = r.item && document.querySelector(`#i-${r.item.id} [data-a=share]`); if (nb && !document.querySelector(`#i-${r.item.id} .share-bar`)) { toggleShare(nb); nb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
 });
+async function startNew(tipo) {
+  if (!(await ensureLogin())) return; await loadMe();
+  if (!S.plano) { toast(ERR.sem_assinatura); return openSubscribe(); }
+  if (S.view !== 'feed') { location.hash = '#feed'; await route(); }
+  openForm(tipo);
+}
 
 /* ---------- ações nos cartões ---------- */
+const closeMenus = () => document.querySelectorAll('.cm-pop:not([hidden])').forEach(p => { p.hidden = true; const t = p.parentNode.querySelector('.cm-more3'); if (t) t.setAttribute('aria-expanded', 'false'); });
+document.addEventListener('click', e => { if (!e.target.closest('.cm-menu')) closeMenus(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
 document.addEventListener('click', async e => {
+  const nw = e.target.closest('[data-new]'); if (nw) { startNew(nw.dataset.new); return; }
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, id = b.dataset.id, it = findItem(id);
-  if (b.closest('#cm-me') && a !== 'del' && a !== 'edit-me') return;
+  if (a === 'menu') { const pop = b.parentNode.querySelector('.cm-pop'), abrir = pop.hidden; closeMenus(); pop.hidden = !abrir; b.setAttribute('aria-expanded', String(abrir)); return; }
+  if (['edit', 'del', 'copy'].includes(a)) closeMenus();
   if (a === 'share') { toggleShare(b); return; }
+  if (a === 'copy') { if (it) copyText(linkOf(it), 'Link copiado!'); return; }
   if (a === 'lm') { S.exp.has(id) ? S.exp.delete(id) : S.exp.add(id); const w = b.closest('.cm-txt'); w.classList.toggle('open', S.exp.has(id)); b.textContent = S.exp.has(id) ? 'Mostrar menos' : 'Ler mais'; return; }
-  if (a === 'edit-me') { await openItem(b.dataset.tp, id); if (S.focus && S.focus.id === id) { if (!S.me) await loadMe(); openForm(b.dataset.tp, S.focus); } return; }
   if (a === 'edit') { if (it) openForm(it.tipo, it); return; }
   if (a === 'com') {
     if (!it) return;
@@ -639,13 +773,13 @@ document.addEventListener('click', async e => {
     bump(); S.com[id] = (S.com[id] || []).filter(c => c.id !== b.dataset.c); it.cm = Math.max(0, (it.cm || 1) - 1); updCard(id); return;
   }
   if (a === 'del') {
-    if (!confirm('Excluir definitivamente? Isso apaga também as assinaturas, curtidas e comentários.')) return;
-    const tipo = it ? it.tipo : b.dataset.tp; b.disabled = true; const r = await api({ acao: 'excluir', tipo, id });
-    if (!r.ok) { b.disabled = false; return say(r.erro); }
+    if (!it || !confirm('Excluir definitivamente? Isso apaga também as assinaturas, curtidas e comentários.')) return;
+    const r = await api({ acao: 'excluir', tipo: it.tipo, id }); if (!r.ok) return say(r.erro);
     bump(); toast('Excluído.');
-    Object.values(S.lists).forEach(L => { L.itens = L.itens.filter(x => x.id !== id); }); if (S.focus && S.focus.id === id) S.focus = null; if (S.rec) S.rec = S.rec.filter(x => x.id !== id); if (S.topv) S.topv = S.topv.filter(x => x.id !== id);
+    S.items = S.items.filter(x => x.id !== id); if (S.focus && S.focus.id === id) S.focus = null; if (S.rec) S.rec = S.rec.filter(x => x.id !== id); if (S.topv) S.topv = S.topv.filter(x => x.id !== id);
+    if (S.prof) { S.prof.itens = S.prof.itens.filter(x => x.id !== id); S.prof.perfil.n = Math.max(0, (S.prof.perfil.n || 1) - 1); }
     delete S.com[id]; S.open.delete(id);
-    await loadMe(); S.tab === 'minha' ? paintMe() : paintList(); paintPanel(); return;
+    await loadMe(); S.view === 'feed' ? paintFeed() : paintProf(); paintPanel(); return;
   }
   if (!it) return;
   if (!(await ensureLogin())) return;
@@ -678,65 +812,76 @@ document.addEventListener('submit', async e => {
   bump(); S.com[id] = (S.com[id] || []).concat([r.c]); it.cm = (it.cm || 0) + 1; updCard(id);
   const nt = document.querySelector(`#i-${id} .cm-cf textarea`); if (nt) nt.focus();
 });
-$c('cm-more').onclick = async () => { await loadList(S.tab, true); paintList(); };
-$c('cm-new').onclick = async () => {
-  if (!(await ensureLogin())) return;
-  await loadMe();
-  if (!S.plano) { toast(ERR.sem_assinatura); return openSubscribe(); }
-  openForm(S.tab);
-};
 
-/* ---------- minha área ---------- */
-function paintMe() {
-  const U = FZAuth.user, box = $c('cm-me');
-  if (!U) { box.innerHTML = `<div class="cm-card"><h3>Entre para ver a sua área</h3><p>Com a sua conta você assina petições, vota, curte, comenta e (sendo assinante) cria conteúdo.</p><button class="cm-btn" type="button" id="me-login">Entrar / criar conta</button></div>`; $c('me-login').onclick = () => FZAuth.open().then(() => init()); return; }
-  const m = S.me || { meus: {}, criados: {} }, cr = Object.entries(m.criados || {}).sort((a, b) => b[0] < a[0] ? -1 : 1), pa = Object.entries(m.meus || {}).sort((a, b) => b[0] < a[0] ? -1 : 1);
-  const tp = { peticao: 'Petição', votacao: 'Votação', post: 'Publicação' }, nome = m.nome || U.displayName || U.email;
-  box.innerHTML = `<div class="cm-card"><div class="cm-meta"><span class="cm-who"><b>${esc(nome)}</b><em>${esc(U.email)}</em></span></div>
-      <div class="cm-me-av">${avHTML(S.uid, nome, m.fv, 'xl')}<div><div class="cm-me-btns"><button class="cm-btn" type="button" id="me-foto">${fzIcon('camera')}${m.fv ? 'Trocar foto' : 'Enviar foto de perfil'}</button>${m.fv ? '<button class="cm-btn ghost" type="button" id="me-fotox">Remover</button>' : ''}</div><input type="file" id="me-file" accept="image/jpeg,image/png,image/webp" hidden><small>Foto quadrada, reduzida automaticamente. Aparece nas suas publicações, petições, votações e comentários.</small></div></div>
-      <p style="margin:.2rem 0 .7rem">${S.plano ? `Assinante <b>${esc(S.plano.plano ? S.plano.plano.charAt(0).toUpperCase() + S.plano.plano.slice(1) : '')}</b> · acesso até <b>${dmy(S.plano.ate)}</b>` : 'Conta gratuita: você pode assinar, votar, curtir e comentar. <a href="/assine.html">Assine</a> para criar petições, votações e publicações.'}</p>
-      <label for="me-nome" style="font:700 .72rem Inter,sans-serif">Nome público na comunidade</label>
-      <div style="display:flex;gap:.5rem;margin-top:.25rem;flex-wrap:wrap"><input id="me-nome" maxlength="30" value="${esc(m.nome || U.displayName || '')}" placeholder="Como você quer aparecer" style="flex:1;min-width:180px;padding:.65rem;border:1px solid #BCCBE3"><button class="cm-btn" type="button" id="me-salvar">Salvar</button></div>
-      <small style="display:block;color:var(--muted);font-size:.7rem;margin-top:.3rem">Vale para o que você criar e comentar daqui em diante. Seu e-mail nunca aparece para os outros.</small></div>
-    <div class="cm-stats"><div class="cm-stat"><b>${cr.length}</b><span>Criados</span></div><div class="cm-stat"><b>${pa.filter(x => x[1].tp === 'peticao').length}</b><span>Assinaturas</span></div><div class="cm-stat"><b>${pa.filter(x => x[1].tp !== 'peticao').length + Object.keys(m.likes || {}).length}</b><span>Votos e curtidas</span></div></div>
-    <div class="cm-card"><h3>Meus conteúdos</h3>${cr.length ? cr.map(([id, v]) => `<div class="cm-li"><span><small>${tp[v.tp] || ''}</small>${esc(v.ti)}</span><span class="cm-li-b"><button type="button" class="cm-btn ghost" data-a="edit-me" data-id="${id}" data-tp="${esc(v.tp)}">Editar</button><button type="button" class="cm-btn ghost" data-a="del" data-id="${id}" data-tp="${esc(v.tp)}">Excluir</button></span></div>`).join('') : '<p style="margin:0;color:var(--muted)">Você ainda não criou nada.</p>'}</div>
-    <div class="cm-card"><h3>Minhas participações</h3>${pa.length ? pa.slice(0, 30).map(([id, v]) => `<div class="cm-li"><span><small>${tp[v.tp] || ''}</small>${esc(v.ti)}</span></div>`).join('') : '<p style="margin:0;color:var(--muted)">Você ainda não participou de nada.</p>'}</div>
-    <div><button class="cm-btn ghost" type="button" id="me-sair">Sair da conta</button></div>`;
-  $c('me-salvar').onclick = async () => { const r = await api({ acao: 'perfil', nome: $c('me-nome').value }); r.ok ? (S.me.nome = r.nome, bump(), toast('Nome atualizado.'), paintMe()) : say(r.erro); };
-  $c('me-sair').onclick = async () => { await FZAuth.signOut(); location.reload(); };
+/* ---------- perfil (próprio e público) ---------- */
+function paintProf() {
+  const box = $c('cm-prof'), U = FZAuth.user, P = S.prof;
+  if (S.view === 'perfil' && !U) { box.innerHTML = `<div class="cm-pcard"><div class="cm-pinfo"><h2>Entre para ver o seu perfil</h2><p class="cm-pmut">Com a sua conta você assina petições, vota, curte, comenta e (sendo assinante) publica na comunidade.</p></div><button class="cm-btn" type="button" id="me-login">Entrar / criar conta</button></div>`; $c('me-login').onclick = () => FZAuth.open().then(() => route()); return; }
+  if (!P) { box.innerHTML = '<div class="cm-empty">Perfil não encontrado.</div>'; return; }
+  const pf = P.perfil, own = !!S.uid && pf.uid === S.uid, m = S.me || {};
+  const nome = own ? (m.nome || pf.nome) : pf.nome, user = own ? (m.user !== undefined ? m.user : pf.user) : pf.user, fv = own ? (m.fv !== undefined ? m.fv : pf.fv) : pf.fv;
+  const partic = own ? Object.entries(m.meus || {}).sort((a, b) => b[0] < a[0] ? -1 : 1) : [];
+  box.innerHTML = `<div class="cm-pcard">${avHTML(pf.uid, nome, fv, 'xl')}<div class="cm-pinfo"><h2>${esc(nome)}</h2>${user ? `<a class="cm-handle" href="#u/${esc(user)}">@${esc(user)}</a>` : (own ? '<span class="cm-pmut">Sem @ ainda — defina em “Editar perfil”.</span>' : '')}<p class="cm-pstat"><b>${num(pf.n)}</b> ${pf.n === 1 ? 'publicação' : 'publicações'}</p>${own ? `<p class="cm-pmut">${esc(FZAuth.user.email)} <em>(só você vê)</em></p>` : ''}</div>${own ? '<div class="cm-pbtns"><button class="cm-btn ghost" type="button" data-a="edit-prof">' + fzIcon('edit') + 'Editar perfil</button></div>' : ''}</div>
+    ${own ? `<form class="cm-pform" id="cm-pform" hidden novalidate><h4 class="cm-fh">Editar perfil</h4>
+      <div class="cm-me-av">${avHTML(pf.uid, nome, fv, 'xl')}<div><div class="cm-me-btns"><button class="cm-btn ghost" type="button" id="me-foto">${fzIcon('camera')}${fv ? 'Trocar foto' : 'Enviar foto'}</button>${fv ? '<button class="cm-btn ghost" type="button" id="me-fotox">Remover foto</button>' : ''}</div><input type="file" id="me-file" accept="image/jpeg,image/png,image/webp" hidden><small id="me-fmsg">Foto quadrada, reduzida automaticamente.</small></div></div>
+      <label for="me-nome">Nome</label><input id="me-nome" maxlength="30" value="${esc(nome)}" placeholder="Como você quer aparecer">
+      <label for="me-user">Nome de usuário</label><div class="cm-at"><span>@</span><input id="me-user" maxlength="20" value="${esc(user || '')}" placeholder="seunome" autocapitalize="none" autocomplete="off" spellcheck="false"></div><small>3 a 20 letras minúsculas, números ou _ . Seu perfil fica em ${esc(location.host)}/comunidade.html#u/seunome</small>
+      <div class="cm-act"><button class="cm-btn" type="submit" id="me-save">Salvar</button><button class="cm-btn ghost" type="button" id="me-cancel">Cancelar</button></div></form>` : ''}
+    <h3 class="cm-sec">Publicações</h3>
+    <div id="cm-plist">${P.itens.length ? P.itens.map(card).join('') : `<div class="cm-empty">${own ? 'Você ainda não publicou nada. Use o Feed para criar a sua primeira publicação, petição ou votação.' : 'Ainda não há publicações por aqui.'}</div>`}</div>
+    ${own ? `<h3 class="cm-sec">Minhas participações</h3><div class="cm-pcard col">${partic.length ? partic.slice(0, 30).map(([id, v]) => `<div class="cm-li"><span><small>${TIPO_NOME[v.tp] || ''}</small>${esc(v.ti)}</span></div>`).join('') : '<p class="cm-pmut" style="margin:0">Você ainda não participou de nada.</p>'}</div>
+      <p class="cm-pmut" style="margin:1rem 0 .4rem">${S.plano ? `Assinante <b>${esc(S.plano.plano ? S.plano.plano.charAt(0).toUpperCase() + S.plano.plano.slice(1) : '')}</b> · acesso até <b>${dmy(S.plano.ate)}</b>` : 'Conta gratuita: você pode assinar, votar, curtir e comentar. <a href="/assine.html">Assine</a> para publicar.'}</p><button class="cm-btn ghost" type="button" id="me-sair">Sair da conta</button>` : ''}`;
+  clampCheck(box); reopenCom();
+  if (!own) return;
+  const pform = $c('cm-pform'); let novaFoto = '', removeFoto = false;
+  box.querySelector('[data-a="edit-prof"]').onclick = () => { pform.hidden = !pform.hidden; if (!pform.hidden) $c('me-nome').focus(); };
+  $c('me-cancel').onclick = () => { pform.hidden = true; };
   $c('me-foto').onclick = () => $c('me-file').click();
-  $c('me-file').onchange = async ev => {
-    const file = ev.target.files[0]; if (!file) return;
-    const j = await toSquare(file).catch(() => ''); if (!j) return say('imagem');
-    const r = await api({ acao: 'foto', img: j }); if (!r.ok) return say(r.erro);
-    bump(); S.me.fv = r.fv; Object.values(S.lists).forEach(L => L.itens.forEach(x => { if (x.u === S.uid) x.fv = r.fv; })); toast('Foto atualizada.'); paintMe();
+  $c('me-file').onchange = async ev => { const file = ev.target.files[0]; if (!file) return; const j = await toSquare(file).catch(() => ''); if (!j) return say('imagem'); novaFoto = j; removeFoto = false; pform.querySelectorAll('.cm-av').forEach(a => { a.innerHTML = `<img src="${j}" alt="">`; }); $c('me-fmsg').textContent = 'Nova foto pronta — clique em Salvar.'; };
+  const fx = $c('me-fotox'); if (fx) fx.onclick = () => { removeFoto = true; novaFoto = ''; pform.querySelectorAll('.cm-av').forEach(a => { a.innerHTML = esc(nome.trim().charAt(0).toUpperCase()); }); $c('me-fmsg').textContent = 'A foto será removida ao salvar.'; };
+  pform.onsubmit = async ev => {
+    ev.preventDefault(); const btn = $c('me-save'); btn.disabled = true;
+    try {
+      if (novaFoto) { const r = await api({ acao: 'foto', img: novaFoto }); if (!r.ok) return say(r.erro); S.me.fv = r.fv; }
+      else if (removeFoto) { const r = await api({ acao: 'foto', remover: true }); if (!r.ok) return say(r.erro); S.me.fv = 0; }
+      const r = await api({ acao: 'perfil', nome: $c('me-nome').value, user: $c('me-user').value }); if (!r.ok) return say(r.erro);
+      S.me.nome = r.nome; S.me.user = r.user; bump(); toast('Perfil atualizado.');
+      if (location.hash.startsWith('#u/')) history.replaceState(null, '', '#u/' + (r.user || S.uid));   // o endereço acompanha o novo @
+      await loadProf(S.uid); S.items = []; S.ok = false; pform.hidden = true; paintProf(); paintCompose();   // o formulário some ao salvar
+    } finally { btn.disabled = false; }
   };
-  const fx = $c('me-fotox'); if (fx) fx.onclick = async () => { const r = await api({ acao: 'foto', remover: true }); if (!r.ok) return say(r.erro); bump(); S.me.fv = 0; Object.values(S.lists).forEach(L => L.itens.forEach(x => { if (x.u === S.uid) x.fv = 0; })); toast('Foto removida.'); paintMe(); };
+  const sair = $c('me-sair'); if (sair) sair.onclick = async () => { await FZAuth.signOut(); location.reload(); };
 }
 
-/* ---------- abas ---------- */
-function paintTop() {
-  document.querySelectorAll('.cm-tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab ? 'true' : 'false'));
-  const me = S.tab === 'minha'; $c('cm-feed').hidden = me; $c('cm-me').hidden = !me;
-  if (me) return paintMe();
-  $c('cm-hint').textContent = TXT[S.tab].dica; $c('cm-new').innerHTML = fzIcon('plus') + TXT[S.tab].novo.replace('+ ', ''); $c('cm-form').classList.remove('on');
+/* ---------- navegação ---------- */
+function paintTabs() {
+  document.querySelectorAll('.cm-tab').forEach(t => { const on = (t.dataset.tab === 'feed' && S.view === 'feed') || (t.dataset.tab === 'perfil' && S.view === 'perfil'); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  $c('cm-feed').hidden = S.view !== 'feed'; $c('cm-prof').hidden = S.view === 'feed';
 }
-async function go(tab, keep) {
-  if (!keep) S.focus = null;
-  S.tab = tab; history.replaceState(null, '', keep && S.focus ? '#' + tab + '/' + S.focus.id : '#' + tab); paintTop();
-  if (tab === 'minha') return;
-  if (!S.lists[tab] || !S.lists[tab].ok) { paintList(); await loadList(tab); }
-  paintList();
+async function route() {
+  const h = decodeURIComponent(location.hash.replace('#', '')).split('/');
+  closeMenus();
+  if (h[0] === 'u' && h[1]) {                     // perfil público de outra pessoa (ou o seu)
+    S.view = (S.uid && (h[1] === S.uid || (S.me && S.me.user && h[1].toLowerCase() === S.me.user))) ? 'perfil' : 'user'; paintTabs(); $c('cm-prof').innerHTML = '<p style="color:var(--muted)">Carregando…</p>';
+    await loadProf(h[1]); paintProf(); window.scrollTo({ top: $c('cm-prof').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); return;
+  }
+  if (h[0] === 'perfil') {
+    S.view = 'perfil'; paintTabs();
+    if (!FZAuth.user) { paintProf(); return; }
+    $c('cm-prof').innerHTML = '<p style="color:var(--muted)">Carregando…</p>'; await loadProf(S.uid || FZAuth.user.uid); paintProf(); return;
+  }
+  S.view = 'feed'; paintTabs();
+  if (['peticao', 'votacao', 'post'].includes(h[0]) && h[1]) { if (!S.focus || S.focus.id !== h[1]) await loadFocus(h[0], h[1]); } else S.focus = null;
+  paintFeed(); if (!S.ok) { await loadFeed(); paintFeed(); }
 }
-document.querySelectorAll('.cm-tab').forEach(t => t.onclick = () => go(t.dataset.tab));
+document.querySelectorAll('.cm-tab').forEach(t => t.onclick = () => { const h = '#' + t.dataset.tab; if (location.hash === h) route(); else location.hash = h; });
+window.addEventListener('hashchange', route);
 async function init() {
   paintPanel(); loadPanel();
   await FZAuth.ready(); await loadMe();
-  const hs = location.hash.replace('#', '').split('/'); S.tab = ['peticao', 'votacao', 'post', 'minha'].includes(hs[0]) ? hs[0] : 'peticao';
-  if (hs[1] && S.tab !== 'minha') await loadFocus(S.tab, hs[1]);
-  await go(S.tab, true);
+  await route();
 }
-FZAuth.onChange(async () => { await loadMe(); S.tab === 'minha' ? paintMe() : paintList(); });
+FZAuth.onChange(async () => { await loadMe(); S.view === 'feed' ? paintFeed() : route(); });
 init();
 })();
 </script>
