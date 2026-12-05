@@ -31,7 +31,7 @@ exports.handler = async (event) => {
         items: [{ id: b.plano, title: `Fuzion Insights - plano ${pl.nome}`, quantity: 1, currency_id: 'BRL', unit_price: pl.preco }],
         payer: { email }, external_reference: `${email}|${b.plano}`, statement_descriptor: 'FUZION INSIGHTS',
         notification_url: `${site}/api/mp`, auto_return: 'approved',
-        back_urls: { success: `${site}/acesso.html?pago=1`, pending: `${site}/acesso.html?pago=pendente`, failure: `${site}/assine.html` }
+        back_urls: { success: `${site}/acesso?pago=1`, pending: `${site}/acesso?pago=pendente`, failure: `${site}/assine` }
       })
     });
     const d = await r.json();

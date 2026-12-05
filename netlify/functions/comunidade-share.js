@@ -18,7 +18,7 @@ exports.handler = async (event) => {
   const site = (process.env.URL || 'https://fuzioninsights.netlify.app').replace(/\/$/, '');
   const q = event.queryStringParameters || {};
   const tipo = String(q.tipo || ''), id = String(q.id || '');
-  const home = `${site}/comunidade.html`;
+  const home = `${site}/comunidade`;
   if (!['peticao', 'votacao', 'post'].includes(tipo) || !/^[0-9a-z]{9,14}$/.test(id)) return { statusCode: 302, headers: { Location: home } };
   let it = null;
   try {
@@ -27,7 +27,7 @@ exports.handler = async (event) => {
   } catch (e) {}
   if (!it || it.error) return { statusCode: 302, headers: { Location: home } };
 
-  const alvo = `${home}#${tipo}/${id}`, url = `${site}/c/${tipo}/${id}`;
+  const alvo = `${home}/${tipo}/${id}`, url = `${site}/c/${tipo}/${id}`;
   const por = it.autor ? ` · por ${it.autor}` : '';
   let title, desc;
   if (tipo === 'peticao') { title = `Petição: ${it.titulo}`; desc = `${it.n || 0} assinatura${it.n === 1 ? '' : 's'} (meta ${it.meta || 100}). ${cut(it.texto, 170)}`; }

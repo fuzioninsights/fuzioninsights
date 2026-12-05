@@ -57,8 +57,8 @@
     <div class="top-fixed">
     <header class="site-header">
         <div class="wrap nav-c">
-            <a href="index.html" class="logo">FUZION<span>INSIGHTS</span></a>
-            <div class="hdr-right"><a href="index.html" class="btn-back">← Voltar</a><button type="button" class="btn-sub" data-subscribe>Assine</button></div>
+            <a href="/" class="logo">FUZION<span>INSIGHTS</span></a>
+            <div class="hdr-right"><a href="/" class="btn-back">← Voltar</a><button type="button" class="btn-sub" data-subscribe>Assine</button></div>
         </div>
     </header>
     <div class="ticker-outer" style="display:none"><div class="ticker-wrap"><div class="ticker-inner" id="t1"></div><div class="ticker-inner" id="t2"></div></div></div>
@@ -82,13 +82,14 @@
                 <div class="share-bar" id="share-top"></div>
             </header>
             <div class="art-content" id="art-body"></div>
+            <div id="art-enq" hidden style="margin:1.6rem 0"></div>
             <div class="topics" id="art-topics"><span class="topics-h">Tópicos</span><div class="chips" id="art-tags"></div></div>
             <div class="share-bar" id="share-bottom" style="border-top:1px solid var(--border);padding-top:1.2rem"></div>
         </article>
 
         <section class="cta-assine" id="cta-assine">
             <div><h4>Gostou da leitura? Apoie a redação independente.</h4><p>Assine para ler as análises exclusivas e manter a Fuzion Insights publicando.</p></div>
-            <div class="acts"><button type="button" class="btn-sub" data-subscribe>Assine</button><a class="lk" href="/assine.html">Conheça os planos</a></div>
+            <div class="acts"><button type="button" class="btn-sub" data-subscribe>Assine</button><a class="lk" href="/assine">Conheça os planos</a></div>
         </section>
 
         <div class="ad-box" data-ad="end"></div>
@@ -124,7 +125,7 @@
             <a href="https://youtube.com/@fuzioninsights" target="_blank" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.016 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
         </div>
         <nav class="f-links" aria-label="Institucional">
-            <a href="sobre.html">Sobre</a><a href="correcoes.html">Política de Correções</a><a href="contato.html">Contato</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a><a href="#" data-cookie-prefs>Preferências de cookies</a>
+            <a href="/sobre">Sobre</a><a href="/correcoes">Política de Correções</a><a href="/contato">Contato</a><a href="/privacidade">Política de Privacidade</a><a href="/termos">Termos de Uso</a><a href="#" data-cookie-prefs>Preferências de cookies</a>
         </nav>
         <p class="f-copy">© <span data-year>2026</span> Fuzion Insights. Todos os direitos reservados.</p>
     </div></footer>
@@ -144,7 +145,7 @@
         function notFound() {
             document.title = 'Artigo não encontrado | Fuzion Insights';
             $('art-title').textContent = 'Artigo não encontrado';
-            $('art-body').innerHTML = '<p>Este endereço não corresponde a nenhuma análise publicada. <a href="index.html">Voltar à página inicial</a>.</p>';
+            $('art-body').innerHTML = '<p>Este endereço não corresponde a nenhuma análise publicada. <a href="/">Voltar à página inicial</a>.</p>';
             $('art-category').textContent = '';
         }
         function setMeta(attr, key, val) {
@@ -188,7 +189,7 @@
                 $('art-category').innerHTML = esc(a.category || '') + (a.sub ? ' · ' + esc(a.sub) : '') + (a.premium ? ' <span class="badge-premium">Assinantes</span>' : '');
                 $('art-title').textContent = a.title;
                 if (a.description) { const d = $('art-desc'); d.textContent = a.description; d.style.display = 'block'; }
-                $('art-author').textContent = 'Por ' + a.author;
+                { const el = $('art-author'); el.textContent = 'Por '; const l = document.createElement('a'); l.href = '/comunidade/pessoas?q=' + encodeURIComponent(a.author || ''); l.textContent = a.author || ''; l.title = 'Ver perfil na Comunidade'; l.style.cssText = 'color:inherit;text-decoration:underline;text-underline-offset:2px'; el.appendChild(l); }
                 let dh = pub ? `Publicado em <time datetime="${isoDay(pub)}">${fmtDate(pub)}</time>` : '';
                 if (upd && !isNaN(upd) && (!pub || isoDay(upd) !== isoDay(pub))) dh += ` · Atualizado em <time datetime="${isoDay(upd)}">${fmtDate(upd)}</time>`;
                 $('art-date').innerHTML = dh;
@@ -200,7 +201,7 @@
                 }
                 $('art-tags').innerHTML = tags.map(t => `<a class="chip" href="/?tag=${encodeURIComponent(slugify(t))}" rel="tag">${esc(t)}</a>`).join('');
                 $('art-topics').style.display = tags.length ? '' : 'none';
-                $('art-body').innerHTML = sanitizeHTML(a.content); hydrateEmbeds($('art-body'));
+                $('art-body').innerHTML = sanitizeHTML(a.content); hydrateEmbeds($('art-body')); try { FZENQ.mount($('art-enq'), true, 'Enquete · dê sua opinião'); } catch (e) {}
                 // imagens do texto: a legenda vira o texto alternativo (alt) quando faltar
                 $('art-body').querySelectorAll('figure').forEach(f => { const im = f.querySelector('img'), fc = f.querySelector('figcaption'); if (im && fc && !im.alt) im.alt = fc.textContent.trim(); });
                 // anúncio no meio do texto (depois do 3º parágrafo, só em artigos com 5+ parágrafos)
@@ -213,7 +214,7 @@
 
                 shareBars(a);
                 loadComments();
-                if (adminToken) { const b = $('btn-edit'); b.href = 'index.html?editar=' + encodeURIComponent(a.id); b.style.display = 'inline-block'; }
+                if (adminToken) { const b = $('btn-edit'); b.href = '/?editar=' + encodeURIComponent(a.id); b.style.display = 'inline-block'; }
 
                 // dados estruturados (SEO / Google News)
                 const autorSlug = slugify(a.author || 'redacao');
@@ -229,7 +230,7 @@
                   author: {
                     '@type': 'Person',
                     name: a.author,
-                    url: `https://fuzioninsights.netlify.app/autor.html?slug=${encodeURIComponent(autorSlug)}`
+                    url: `https://fuzioninsights.netlify.app/autor?slug=${encodeURIComponent(autorSlug)}`
                   },
                   publisher: {
                     '@type': 'Organization',
@@ -309,7 +310,7 @@
             const pw = document.createElement('div'); pw.className = 'paywall';
             pw.innerHTML = `<div class="paywall-box" id="paywall"><h3>O restante desta análise é exclusivo para assinantes</h3>
                 <p>Assine para ler o texto completo e as demais análises exclusivas da Fuzion Insights.</p>
-                <div class="acts"><button type="button" class="btn-sub">${esc(SITE.botao)}</button><a class="lk" id="pw-login" href="#">Entrar na minha conta</a><a class="lk" href="/acesso.html?voltar=${encodeURIComponent(location.pathname)}">Tenho um código de acesso</a></div></div>`;
+                <div class="acts"><button type="button" class="btn-sub">${esc(SITE.botao)}</button><a class="lk" id="pw-login" href="#">Entrar na minha conta</a><a class="lk" href="/acesso?voltar=${encodeURIComponent(location.pathname)}">Tenho um código de acesso</a></div></div>`;
             pw.querySelector('button').onclick = openSubscribe;
             const U = FZAuth.user;
             if (U) { pw.querySelector('.paywall-box p').insertAdjacentHTML('afterend', `<p class="pw-who">Você entrou como <b>${esc(U.email)}</b> · ${d && d.erro === 'verificar' ? 'confirme seu e-mail (enviamos um link) para liberar o acesso' : 'plano gratuito'}.</p>`); pw.querySelector('#pw-login').remove(); }

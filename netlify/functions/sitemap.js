@@ -68,8 +68,8 @@ exports.handler = async () => {
     body += url(loc, a.last, 'monthly', '0.8', news);
   });
 
-  ['assine.html', 'sobre.html', 'contato.html', 'privacidade.html', 'termos.html', 'correcoes.html'].forEach(p => {
-    body += url(`${site}/${p}`, '', 'yearly', '0.3');
+  ['/assine', '/sobre', '/contato', '/privacidade', '/termos', '/correcoes', '/comunidade'].forEach(p => {
+    body += url(`${site}${p}`, '', p === '/comunidade' ? 'daily' : 'yearly', p === '/comunidade' ? '0.5' : '0.3');
   });
 
   return {

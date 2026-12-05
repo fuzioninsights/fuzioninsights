@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /painel
 Disallow: /painel.html
 
 Sitemap: https://fuzioninsights.netlify.app/sitemap.xml

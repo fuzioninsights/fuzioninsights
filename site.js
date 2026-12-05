@@ -387,7 +387,7 @@ function cookieBanner(force) {
   if (c && !force) return;
   document.querySelector('.cookie-bar')?.remove();
   const bar = document.createElement('div'); bar.className = 'cookie-bar'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Aviso de cookies');
-  bar.innerHTML = `<p>Usamos cookies para o funcionamento do site, estatísticas e para exibir anúncios (Google AdSense). Você pode aceitar anúncios personalizados ou manter apenas anúncios não personalizados. Saiba mais na <a href="privacidade.html">Política de Privacidade</a>.</p>
+  bar.innerHTML = `<p>Usamos cookies para o funcionamento do site, estatísticas e para exibir anúncios (Google AdSense). Você pode aceitar anúncios personalizados ou manter apenas anúncios não personalizados. Saiba mais na <a href="/privacidade">Política de Privacidade</a>.</p>
     <div class="acts"><button type="button" data-c="essential">Somente essenciais</button><button type="button" class="pri" data-c="all">Aceitar</button></div>`;
   bar.querySelectorAll('button').forEach(b => b.onclick = () => {
     try { localStorage.setItem('fz_consent', b.dataset.c); } catch (e) {}
@@ -454,7 +454,7 @@ function openSubscribe(plano) {
       <button class="btn" type="submit">Continuar para o pagamento</button>
     </form>
     <a class="sub-free" tabindex="0" role="button">Prefiro apenas a newsletter gratuita</a>
-    <a class="sub-login" href="/acesso.html">Já sou assinante: entrar</a>`);
+    <a class="sub-login" href="/acesso">Já sou assinante: entrar</a>`);
     const form = m.querySelector('form'), mail = () => form.querySelector('input[type="email"]');
     form.addEventListener('change', () => m.querySelectorAll('.plan').forEach(p => p.classList.toggle('sel', p.querySelector('input').checked)));
     form.onsubmit = e => {
@@ -510,7 +510,7 @@ function openSubscribe(plano) {
     m.querySelector('#pix-paid').onclick = e => {
       e.target.disabled = true;
       notifyEmail(`Pagamento informado (${pl.nome} · ${brl(pl.preco)})`, { email, plano, valor: brl(pl.preco), referencia: ref, status: 'cliente informou que pagou via Pix' });
-      card(`<h3>Obrigado!</h3><p>Recebemos o aviso do seu pagamento. Assim que o Pix for confirmado, enviamos o <strong>código de acesso</strong> para <strong>${esc(email)}</strong>. Com ele você entra na <a href="/acesso.html">área do assinante</a>.</p>
+      card(`<h3>Obrigado!</h3><p>Recebemos o aviso do seu pagamento. Assim que o Pix for confirmado, enviamos o <strong>código de acesso</strong> para <strong>${esc(email)}</strong>. Com ele você entra na <a href="/acesso">área do assinante</a>.</p>
         <p class="pix-note">Se quiser agilizar, envie o comprovante para <a href="mailto:${SITE.email}?subject=${encodeURIComponent('Comprovante Pix ' + ref)}">${SITE.email}</a> citando o código <b>${ref}</b>.</p>
         <button type="button" class="btn" id="pix-close">Fechar</button>`);
       m.querySelector('#pix-close').onclick = close;
@@ -535,9 +535,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const membro = Member.get();
   document.querySelectorAll('[data-subscribe]').forEach(b => {
     if (b.classList.contains('btn-sub')) b.textContent = membro ? 'Minha área' : SITE.botao;
-    b.addEventListener('click', () => membro && b.classList.contains('btn-sub') ? (location.href = '/acesso.html') : openSubscribe());
+    b.addEventListener('click', () => membro && b.classList.contains('btn-sub') ? (location.href = '/acesso') : openSubscribe());
   });
-  document.querySelectorAll('.f-links').forEach(n => { if (!n.querySelector('[href$="acesso.html"]')) n.insertAdjacentHTML('beforeend', '<a href="/comunidade.html">Comunidade</a><a href="/assine.html">Assinar</a><a href="/acesso.html">Área do assinante</a>'); });
+  document.querySelectorAll('.f-links').forEach(n => { if (!n.querySelector('[href$="/acesso"]')) n.insertAdjacentHTML('beforeend', '<a href="/comunidade">Comunidade</a><a href="/assine">Assinar</a><a href="/acesso">Área do assinante</a>'); });
   if (Admin.token) setInterval(() => Admin.fresh(), 5 * 60 * 1000);
   cookieBanner(); fzStats(); trackHeader(); initAds(); fMkt(); setInterval(fMkt, 60000);
 });
@@ -548,14 +548,17 @@ document.addEventListener('DOMContentLoaded', () => {
    recebe o conteúdo exclusivo pela função /premium, que confere o login no servidor. O SDK só é baixado quando precisa. */
 const FZAuth = (() => {
   const V = '10.14.1', CFG = { apiKey: SITE.firebaseKey, authDomain: 'fuzion-insights.firebaseapp.com', projectId: 'fuzion-insights' };
-  let auth = null, loading = null, user = null, plan = null; const subs = [];
+  let auth = null, loading = null, user = null, plan = null, av = null; const subs = [];
+  /* foto de perfil da Comunidade no quadrado do cabeçalho (guardada no aparelho para não piscar a cada página) */
+  const avCached = uid => { try { const x = JSON.parse(localStorage.getItem('fz_av') || 'null'); return x && x.uid === uid ? x : null; } catch (e) { return null; } };
+  const avSave = x => { av = x; try { localStorage.setItem('fz_av', JSON.stringify(x)); } catch (e) {} };
   const flag = v => { try { v === undefined ? (v = localStorage.getItem('fz_auth')) : (v ? localStorage.setItem('fz_auth', '1') : localStorage.removeItem('fz_auth')); return v; } catch (e) {} };
   const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   function sdk() {   // uma única carga: quem chama depois espera o login ser restaurado (evita ler "sem usuário" cedo demais)
     return loading || (loading = (async () => {
       await js(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`); await js(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`);
       auth = firebase.initializeApp(CFG, 'fz-membro').auth(); auth.languageCode = 'pt-BR';
-      await new Promise(res => { let first = true; auth.onAuthStateChanged(u => { user = u; plan = null; if (u) flag(true); paint(); subs.forEach(f => f(u)); if (first) { first = false; res(); } }); });
+      await new Promise(res => { let first = true; auth.onAuthStateChanged(u => { user = u; plan = null; if (u) flag(true); av = u ? avCached(u.uid) : null; paint(); if (u) loadAv(u.uid); subs.forEach(f => f(u)); if (first) { first = false; res(); } }); });
       return auth;
     })().catch(e => { loading = null; throw e; }));
   }
@@ -569,11 +572,18 @@ const FZAuth = (() => {
     if (plan) return plan; const t = await token(); if (!t) return { ok: false, erro: 'login' };
     plan = await Member.checkToken(t, ''); return plan;
   }
+  async function loadAv(uid) {            // busca (no máximo a cada 10 min) a foto pública do perfil
+    try { const t = +sessionStorage.getItem('fz_av_t') || 0; if (av && Date.now() - t < 6e5) return; sessionStorage.setItem('fz_av_t', Date.now());
+      const d = await (await fetch(`/.netlify/functions/comunidade?pf=${encodeURIComponent(uid)}`)).json();
+      if (user && user.uid === uid) { avSave({ uid, fv: d.ok && d.pf ? d.pf.fv || 0 : 0 }); paint(); } } catch (e) {}
+  }
+  function setAv(fv) { if (user) { avSave({ uid: user.uid, fv: fv || 0 }); paint(); } }
   function paint() {
+    document.documentElement.classList.toggle('is-logged', !!user || (!auth && !!flag()));
     const b = document.getElementById('hd-user'); if (!b) return;
     const ini = ((user && (user.displayName || user.email)) || '?').trim().charAt(0).toUpperCase();
     b.classList.toggle('on', !!user); b.title = user ? 'Minha conta' : 'Entrar / criar conta';
-    b.innerHTML = user ? (user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(ini)}</b>`) : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+    b.innerHTML = user ? (av && av.fv ? `<img src="/.netlify/functions/comunidade-img?av=${encodeURIComponent(user.uid)}&v=${av.fv}" alt="">` : (user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(ini)}</b>`)) : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
     if (user) status().then(p => { b.classList.toggle('paid', !!p.ok); });
   }
   const ERR = { 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/invalid-email': 'Digite um e-mail válido.', 'auth/email-already-in-use': 'Este e-mail já tem conta. Use “Entrar”.', 'auth/weak-password': 'Use uma senha com pelo menos 6 caracteres.', 'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.', 'auth/network-request-failed': 'Sem conexão. Tente novamente.', 'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups para este site.', 'auth/unauthorized-domain': 'Este endereço ainda não foi liberado no Firebase (Authentication → Configurações → Domínios autorizados).', 'auth/operation-not-allowed': 'Este método de login ainda não foi ativado no Firebase (Authentication → Método de login).' };
@@ -589,7 +599,7 @@ const FZAuth = (() => {
         <form novalidate><input type="email" id="fz-e" placeholder="Seu e-mail" autocomplete="email" required><input type="password" id="fz-p" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" minlength="6" required>
           <div class="fz-row"><button class="btn" type="submit">Entrar</button><button class="btn ghost fz-new" type="button">Criar conta gratuita</button></div><a class="fz-forgot" tabindex="0" role="button">Esqueci minha senha</a></form>
         <p class="fz-msg" role="status"></p>
-        <p class="fz-note">Conta gratuita: comente e acompanhe as análises abertas. Conteúdo exclusivo: só para assinantes. Ao continuar você concorda com os <a href="/termos.html">Termos</a> e a <a href="/privacidade.html">Privacidade</a>.</p></div>`;
+        <p class="fz-note">Conta gratuita: comente e acompanhe as análises abertas. Conteúdo exclusivo: só para assinantes. Ao continuar você concorda com os <a href="/termos">Termos</a> e a <a href="/privacidade">Privacidade</a>.</p></div>`;
       const msg = (t, ok) => { const e = m.querySelector('.fz-msg'); e.style.color = ok ? '#166534' : '#B91C1C'; e.textContent = t || ''; };
       let finished = false; const end = u => { if (finished) return; finished = true; m.remove(); document.removeEventListener('keydown', key); done(u); };
       const key = e => { if (e.key === 'Escape') end(null); }; document.addEventListener('keydown', key);
@@ -610,7 +620,7 @@ const FZAuth = (() => {
     const old = document.getElementById('umenu'); if (old) { old.remove(); return; }
     const h = document.querySelector('.site-header'); if (!h) return;
     const d = document.createElement('div'); d.id = 'umenu'; d.className = 'umenu';
-    d.innerHTML = `<div class="um-who"><b>${esc(user.displayName || 'Minha conta')}</b><span>${esc(user.email || '')}</span></div><div class="um-plan" id="um-plan">Verificando plano…</div><nav><a href="/?secao=exclusivos">🔒 Conteúdo exclusivo</a><a href="/comunidade.html#minha">Comunidade</a><a href="/acesso.html">Área do assinante</a><button type="button" id="um-sub">Assinar / renovar</button><button type="button" id="um-out">Sair</button></nav>`;
+    d.innerHTML = `<div class="um-who"><b>${esc(user.displayName || 'Minha conta')}</b><span>${esc(user.email || '')}</span></div><div class="um-plan" id="um-plan">Verificando plano…</div><nav><a href="/?secao=exclusivos">🔒 Conteúdo exclusivo</a><a href="/comunidade/perfil">Comunidade</a><a href="/acesso">Área do assinante</a><button type="button" id="um-sub">Assinar / renovar</button><button type="button" id="um-out">Sair</button></nav>`;
     h.appendChild(d);
     status().then(p => { const e = d.querySelector('#um-plan'); if (!e) return;
       e.className = 'um-plan ' + (p.ok ? 'paid' : '');
@@ -622,7 +632,7 @@ const FZAuth = (() => {
   function click() { if (user) { menu(); return; } ready().then(() => user ? menu() : open().then(u => { if (u && /^\/(artigo\/|acesso)/.test(location.pathname)) location.reload(); })); }
   function init() { const b = document.getElementById('hd-user'); if (!b) return; b.addEventListener('click', e => { e.stopPropagation(); click(); }); paint(); if (flag()) sdk().catch(() => {}); }
   async function signOut() { if (auth) await auth.signOut(); flag(false); plan = null; paint(); }
-  return { open, token, status, ready, init, signOut, onChange: f => { subs.push(f); if (auth) f(user); }, get user() { return user; } };
+  return { open, token, status, ready, init, signOut, setAv, onChange: f => { subs.push(f); if (auth) f(user); }, get user() { return user; } };
 })();
 
 /* ===== Seções, subcategorias e cores (cabeçalho, filtros, painel e cards usam esta lista) ===== */
@@ -684,11 +694,12 @@ function mountHeader() {
   const tab = n => `<a href="${secLink(n)}" data-sec="${esc(n)}" style="${secStyle(n)}">${esc(n)}</a>`;
   const mega = SECTIONS.map(s => `<div class="mg-col" style="${secStyle(s.n)}"><a class="mg-h" href="${secLink(s.n)}" data-sec="${esc(s.n)}">${esc(s.n)}</a>${s.s.map(x => `<a href="${secLink(s.n, x)}" data-sec="${esc(s.n)}" data-sub="${esc(x)}">${esc(x)}</a>`).join('')}</div>`).join('');
   h.innerHTML = `<div class="hd-bar"><a class="logo-sq" href="/" aria-label="Fuzion Insights — página inicial"><svg viewBox="12 8 172 172" aria-hidden="true"><path fill="#7F7F7F" d="M25 18H64A6 6 0 0 1 70 24V110A8 8 0 0 0 78 118H99V89A4 4 0 0 1 103 85H140A4 4 0 0 1 144 89V118H173A4 4 0 0 1 177 122V162A12 12 0 0 1 165 174H31A12 12 0 0 1 19 162V24A6 6 0 0 1 25 18Z"/><circle cx="158" cy="34" r="19.6" fill="#00A2E8"/><circle cx="125" cy="60" r="15.6" fill="#00A2E8"/></svg></a>`
+    + `<a class="hd-brand" href="/" aria-label="Fuzion Insights — página inicial"><b>FUZION INSIGHTS<span class="cur">_</span></b>${/comunidade/.test(location.pathname) ? '<small>COMUNIDADE</small>' : ''}</a>`
     + `<nav class="hd-tabs" aria-label="Seções">${PRIMARY.map(n => tab(n)).join('')}</nav>`
     + `<div class="hd-right"><button type="button" class="btn-sub" data-subscribe>Assine</button><button type="button" class="hd-user" id="hd-user" aria-label="Área de membro" aria-haspopup="true"></button>`
     + `<button type="button" class="hd-burger" aria-label="Todas as seções" aria-expanded="false" aria-controls="mega"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>`
     + `<div class="hd-sub" id="subbar" hidden></div>`
-    + `<div class="mega" id="mega" hidden><div class="wrap mg-in"><div class="mg-cm"><a class="mg-cm-top" href="/comunidade.html" aria-label="Comunidade Fuzion Insights">${fzLockup()}</a><nav><a href="/comunidade.html#peticao">${fzIcon('peticao')}<span>Petições</span></a><a href="/comunidade.html#votacao">${fzIcon('votacao')}<span>Votações e enquetes</span></a><a href="/comunidade.html#post">${fzIcon('post')}<span>Publicações</span></a><a href="/comunidade.html#minha">${fzIcon('user')}<span>Minha área</span></a></nav><a class="mg-cm-go" href="/comunidade.html"><span>Entrar na Comunidade</span>${fzIcon('arrow')}</a></div>${mega}<div class="mg-col" style="--c:#2F80ED;--cd:#1D4ED8"><a class="mg-h" href="/?secao=exclusivos" data-sec="Exclusivos">🔒 Exclusivos</a><a href="/assine.html">Planos de assinatura</a><a href="/acesso.html">Área do assinante</a><a href="/sobre.html">Sobre</a><a href="/contato.html">Contato</a></div></div></div>`;
+    + `<div class="mega" id="mega" hidden><div class="wrap mg-in"><div class="mg-cm"><a class="mg-cm-top" href="/comunidade" aria-label="Comunidade Fuzion Insights">${fzLockup()}</a><nav><a href="/comunidade">${fzIcon('peticao')}<span>Petições</span></a><a href="/comunidade">${fzIcon('votacao')}<span>Votações e enquetes</span></a><a href="/comunidade">${fzIcon('post')}<span>Publicações</span></a><a href="/comunidade/perfil">${fzIcon('user')}<span>Minha área</span></a></nav><a class="mg-cm-go" href="/comunidade"><span>Entrar na Comunidade</span>${fzIcon('arrow')}</a></div>${mega}<div class="mg-col" style="--c:#2F80ED;--cd:#1D4ED8"><a class="mg-h" href="/?secao=exclusivos" data-sec="Exclusivos">🔒 Exclusivos</a><a href="/assine">Planos de assinatura</a><a href="/acesso">Área do assinante</a><a href="/sobre">Sobre</a><a href="/contato">Contato</a></div></div></div>`;
   const burger = h.querySelector('.hd-burger'), mg = h.querySelector('#mega');
   const close = () => { mg.hidden = true; burger.setAttribute('aria-expanded', 'false'); };
   burger.addEventListener('click', e => { e.stopPropagation(); const open = mg.hidden; mg.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
@@ -721,7 +732,7 @@ function coverHTML(a, cls, eager) {
 /* ===== Lista leve de artigos (/lista no Firebase) =====
    /artigos guarda o texto completo e a capa em base64 de CADA matéria; baixar tudo a cada visita estoura a cota do
    Firebase e a home fica vazia. /lista tem só título, resumo, tags etc. (poucos KB) e a capa vem de /img/ID (cache do Netlify). */
-const LKEY = 'fz_lista_v2';
+const LKEY = 'fz_lista_v3';
 window.FZ_TV = (() => { try { return JSON.parse(localStorage.getItem('fz_tv') || 'null'); } catch (e) { return null; } })();
 const plainTxt = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 /* kw: palavras únicas do texto COMPLETO (sem acento, 3+ letras, até ~5 mil caracteres) — é o que permite a busca achar qualquer palavra da matéria sem baixar o texto inteiro */
@@ -732,7 +743,7 @@ function normLite(map) {
   Object.keys(map || {}).forEach(k => {
     const x = map[k]; if (!x || typeof x !== 'object' || !x.title) return;
     const y = fixCat(Object.assign({}, x));
-    if ('hasImg' in y) y.image = y.hasImg ? `/img/${encodeURIComponent(y.id)}?c=1&v=${y.iv || 0}` : '';
+    if ('hasImg' in y) y.image = y.hasImg ? `/img/${encodeURIComponent(y.id)}?c=1&v=${y.iv || 0}&k=${encodeURIComponent(k)}` : '';
     o[k] = y;
   });
   return o;
@@ -745,6 +756,7 @@ async function loadLista() {
     d = {}; Object.keys(f).forEach(k => { d[k] = liteOf(f[k]); });
   }
   window.FZ_TV = d._tv || null; try { localStorage.setItem('fz_tv', JSON.stringify(window.FZ_TV)); } catch (e) {}
+  try { sessionStorage.setItem('fz_enq', JSON.stringify({ t: Date.now(), d: d._enq || {} })); } catch (e) {}
   const m = normLite(d); try { localStorage.setItem(LKEY, JSON.stringify(m)); } catch (e) {}
   return m;
 }
@@ -806,4 +818,37 @@ window.addEventListener('message', e => {
   document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList.contains('cv')) fit(t); }, true);
   const start = () => { scan(document); new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); }))).observe(document.body, { childList: true, subtree: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+/* ===== Enquetes da Fuzion: criadas no painel do editor (ficam em /lista/_enq); 1 voto por conta ===== */
+const FZENQ = (() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const opts = p => (Array.isArray(p.o) ? p.o : Object.values(p.o || {})).filter(x => x != null);
+  const cnt = (p, i) => (p.c && Number(p.c[i])) || 0;
+  async function load() {
+    try { const c = JSON.parse(sessionStorage.getItem('fz_enq') || 'null'); if (c && Date.now() - c.t < 180000) return c.d || {}; } catch (e) {}
+    try { const r = await fetch(`${SITE.db}/lista/_enq.json`); const d = r.ok ? await r.json() : null, m = d && !d.error ? d : {}; try { sessionStorage.setItem('fz_enq', JSON.stringify({ t: Date.now(), d: m })); } catch (e) {} return m; } catch (e) { return {}; }
+  }
+  const actives = (m, art) => Object.keys(m || {}).map(k => Object.assign({ id: k }, m[k])).filter(p => p && p.q && p.on !== false && opts(p).length >= 2 && (!art || p.art)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const mine = id => { try { const v = localStorage.getItem('fz_enq_' + id); return v === null ? -1 : +v; } catch (e) { return -1; } };
+  function draw(host, list, i, kicker) {
+    const p = list[i], os = opts(p), tot = os.reduce((s, _, j) => s + cnt(p, j), 0), me = mine(p.id);
+    host.innerHTML = `<div class="enq"><p class="enq-k"><i></i>${esc(kicker || 'Enquete Fuzion')}</p><p class="enq-q">${esc(p.q)}</p>`
+      + os.map((t, j) => { const n = cnt(p, j), pc = tot ? Math.round(n * 100 / tot) : 0; return `<button type="button" class="enq-o${me === j ? ' me' : ''}" data-j="${j}" ${me >= 0 ? 'disabled' : ''} aria-label="Votar: ${esc(t)}"><span class="enq-r"><b>${esc(t)}</b><em>${pc}%</em></span><span class="enq-t"><i data-w="${pc}"></i></span></button>`; }).join('')
+      + `<div class="enq-f"><span>${tot} ${tot === 1 ? 'voto' : 'votos'}${me >= 0 ? ' · obrigado por votar' : ' · clique para votar'}</span>${list.length > 1 ? `<span class="enq-dots">${list.map((_, j) => `<button type="button" data-d="${j}" class="${j === i ? 'on' : ''}" aria-label="Enquete ${j + 1}"></button>`).join('')}</span>` : ''}</div></div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => host.querySelectorAll('.enq-t i').forEach(e => { e.style.width = e.dataset.w + '%'; })));
+    host.onclick = async e => {
+      const d = e.target.closest('[data-d]'); if (d) return draw(host, list, +d.dataset.d, kicker);
+      const b = e.target.closest('[data-j]'); if (!b || mine(p.id) >= 0) return; const j = +b.dataset.j;
+      let token = null; try { token = FZAuth.user ? await FZAuth.token() : null; if (!token) { await FZAuth.open(); token = FZAuth.user ? await FZAuth.token() : null; } } catch (x) {}
+      if (!token) return; b.disabled = true;
+      try {
+        const r = await (await fetch('/.netlify/functions/comunidade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, acao: 'enquete_votar', id: p.id, op: j }) })).json();
+        if (r && r.ok) { p.c = r.c || p.c; try { localStorage.setItem('fz_enq_' + p.id, String(r.idx !== undefined ? r.idx : j)); sessionStorage.removeItem('fz_enq'); } catch (x) {} draw(host, list, i, kicker); }
+        else b.disabled = false;
+      } catch (x) { b.disabled = false; }
+    };
+  }
+  async function mount(host, art, kicker) { if (!host) return false; const list = actives(await load(), art); host.hidden = !list.length; if (list.length) draw(host, list, 0, kicker); return list.length > 0; }
+  return { load, mount };
 })();

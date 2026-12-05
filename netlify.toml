@@ -2,6 +2,130 @@
   publish = "."
   functions = "netlify/functions"
 
+
+# ===== URLs limpas (sem .html): /sobre, /comunidade/usuario ... — o endereço antigo (.html) redireciona 301 para o novo =====
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sobre.html"
+  to = "/sobre"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sobre"
+  to = "/sobre.html"
+  status = 200
+
+[[redirects]]
+  from = "/contato.html"
+  to = "/contato"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contato"
+  to = "/contato.html"
+  status = 200
+
+[[redirects]]
+  from = "/correcoes.html"
+  to = "/correcoes"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/correcoes"
+  to = "/correcoes.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacidade.html"
+  to = "/privacidade"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/privacidade"
+  to = "/privacidade.html"
+  status = 200
+
+[[redirects]]
+  from = "/termos.html"
+  to = "/termos"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/termos"
+  to = "/termos.html"
+  status = 200
+
+[[redirects]]
+  from = "/assine.html"
+  to = "/assine"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/assine"
+  to = "/assine.html"
+  status = 200
+
+[[redirects]]
+  from = "/acesso.html"
+  to = "/acesso"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/acesso"
+  to = "/acesso.html"
+  status = 200
+
+[[redirects]]
+  from = "/autor.html"
+  to = "/autor"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/autor"
+  to = "/autor.html"
+  status = 200
+
+[[redirects]]
+  from = "/comunidade.html"
+  to = "/comunidade"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/comunidade"
+  to = "/comunidade.html"
+  status = 200
+
+[[redirects]]
+  from = "/painel.html"
+  to = "/painel"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/painel"
+  to = "/painel.html"
+  status = 200
+
+# a rede social: /comunidade/perfil, /comunidade/pessoas, /comunidade/<usuario>, /comunidade/peticao/<código> ...
+[[redirects]]
+  from = "/comunidade/*"
+  to = "/comunidade.html"
+  status = 200
+
 # Sitemap dinâmico (com suporte a Google News para artigos das últimas 48h)
 [[redirects]]
   from = "/sitemap.xml"
