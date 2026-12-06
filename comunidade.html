@@ -517,7 +517,8 @@ main.page.cm.cm-wrap{max-width:1400px;grid-template-columns:minmax(0,700px) 340p
 .cm-left{display:none}
 .cm-side{position:static}
 @media(min-width:1200px){main.page.cm.cm-wrap{grid-template-columns:230px minmax(0,700px) 340px}.cm-left{display:block;position:sticky;top:96px;min-width:0}}
-@media(max-width:1080px){main.page.cm.cm-wrap{grid-template-columns:minmax(0,720px)}.cm-tabs{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1080px){main.page.cm.cm-wrap{grid-template-columns:minmax(0,720px)}.cm-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.cm-tabs .cm-tab{padding:.8rem .15rem;font-size:.72rem;gap:.25rem;min-width:0;justify-content:center;white-space:nowrap}.cm-tabs .cm-tab .fz-i{width:1em;height:1em;flex:none}}
 .cm-tab-onl{display:none}
 @media(max-width:1080px){.cm-tab-onl{display:flex}}
 /* compositor: o formulário abre dentro da caixa "No que você está pensando" */
@@ -743,7 +744,7 @@ function typeInto(el, text) {     // a frase aparece sendo digitada, com o curso
   clearInterval(typeTm); el.setAttribute('aria-label', text);
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = text; return; }
   let i = 0; el.innerHTML = '<span class="cm-caret"></span>';
-  typeTm = setInterval(() => { i++; el.innerHTML = esc(text.slice(0, i)) + '<span class="cm-caret"></span>'; if (i >= text.length) clearInterval(typeTm); }, 26);
+  typeTm = setInterval(() => { i++; el.innerHTML = esc(text.slice(0, i)) + '<span class="cm-caret"></span>'; if (i >= text.length) clearInterval(typeTm); }, 58);
 }
 function paintPanel() {
   const tr = $c('cm-track'), dots = $c('cm-dots'), L = S.pv === 'rec' ? S.rec : S.topv;

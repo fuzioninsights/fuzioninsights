@@ -40,6 +40,7 @@
         @media(min-width:992px){main{grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:3rem}aside.side-t{position:sticky;top:calc(var(--hdr-h) + 1rem);align-self:start}}
         @media(max-width:680px){
             .status-in{flex-direction:column;align-items:flex-start;gap:.6rem}
+            .status-l{flex-wrap:nowrap;gap:.5rem;width:100%;justify-content:space-between}.status-in{font-size:.6rem}.live-tag{font-size:.58rem;letter-spacing:0}#dt{overflow:hidden;text-overflow:ellipsis}
             .search-wrapper{width:100%}main{margin-top:1.5rem;gap:2rem}
         }
         .hero{grid-column:1/-1;margin:0}
@@ -784,10 +785,10 @@
         /* barra vertical (estilo portal): ícones quadrados */
         .rail{display:none}
         @media(min-width:900px){
-            body.has-rail>*:not(.top-fixed):not(.rail):not(.rail-dr):not(script):not(style){margin-left:60px}
-            .rail{display:flex;flex-direction:column;align-items:center;gap:.35rem;position:fixed;left:0;top:var(--nav-h,0px);bottom:0;width:60px;padding:.5rem 0 .7rem;background:#050B18;border-right:1px solid rgba(47,128,237,.55);box-shadow:0 0 22px rgba(47,128,237,.25);z-index:101}
-            .rail-logo{display:none;width:44px;height:44px;margin:.1rem 0 .45rem;cursor:pointer}
-            body.rail-sc .rail-logo{display:block}
+            body.has-rail>*:not(.top-fixed):not(.rail):not(.rail-dr):not(script):not(style):not(.site-footer){box-sizing:border-box;padding-left:max(var(--gutter,2rem),74px);padding-right:max(var(--gutter,2rem),74px)}
+            .rail{display:flex;flex-direction:column;align-items:center;gap:.35rem;position:fixed;left:0;top:var(--nav-h,0px);bottom:var(--rail-b,0px);width:60px;padding:.5rem 0 .7rem;background:#050B18;border-right:1px solid rgba(47,128,237,.55);box-shadow:0 0 22px rgba(47,128,237,.25);z-index:101}
+            .rail-logo{display:block;flex:none;width:44px;height:calc(var(--lg,0) * 44px);margin-bottom:calc(var(--lg,0) * .45rem);opacity:var(--lg,0);overflow:hidden;pointer-events:none}
+            .rail-logo.on{pointer-events:auto;cursor:pointer}
             .rail-logo img{display:block;width:44px;height:44px;object-fit:cover;box-shadow:0 0 0 1px #2F80ED,0 0 12px rgba(47,128,237,.6)}
             .rail-sp{flex:1}
         }
@@ -798,12 +799,13 @@
         .rail-b.vip{color:#D7DFEE;border-color:rgba(200,212,235,.55)}.rail-b.vip svg{fill:rgba(215,223,238,.16)}.rail-b.vip:hover{background:#18233F;border-color:#E3EAF7;box-shadow:0 0 14px rgba(215,223,238,.65)}
         @media(max-width:899px){
             body.has-rail{padding-bottom:58px}
+            body.has-rail .cookie-bar{bottom:56px!important}
             .rail{display:flex;position:fixed;left:0;right:0;bottom:0;height:56px;z-index:95;background:#050B18;border-top:1px solid rgba(47,128,237,.6);justify-content:space-around;align-items:center;padding:0 .3rem}
             .rail-logo,.rail-sp{display:none}
             .rail-b{width:auto;flex:1;max-width:64px;height:46px}
         }
         /* gaveta: TV para assistir e ranking online */
-        .rail-dr{position:fixed;z-index:94;top:var(--hdr-h,0px);bottom:0;left:60px;width:min(430px,calc(100vw - 60px));background:#07102A;color:#fff;border-right:1px solid rgba(47,128,237,.6);box-shadow:12px 0 40px rgba(0,0,0,.45);transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column}
+        .rail-dr{position:fixed;z-index:94;top:var(--hdr-h,0px);bottom:var(--rail-b,0px);left:60px;width:min(430px,calc(100vw - 60px));background:#07102A;color:#fff;border-right:1px solid rgba(47,128,237,.6);box-shadow:12px 0 40px rgba(0,0,0,.45);transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column}
         .rail-dr.on{transform:none;visibility:visible;transition:transform .25s ease}
         .rd-h{display:flex;align-items:center;gap:.6rem;padding:.9rem 1rem;border-bottom:1px solid rgba(47,128,237,.4)}
         .rd-h b{flex:1;font:800 .8rem 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase}
@@ -827,7 +829,7 @@
         .rd-row i.dot{width:8px;height:8px;border-radius:50%!important;background:#22C55E;box-shadow:0 0 8px #22C55E}
         .rd-pos{display:grid;place-items:center;width:22px;height:22px;background:#13265A;color:#8DB8FF;font:800 .7rem 'Inter',sans-serif}
         .rd-empty{color:#B6C6E6;font-size:.85rem;padding:1rem 0}
-        @media(max-width:899px){.rail-dr{left:0;top:auto;bottom:56px;width:100%;height:min(78vh,620px);border-right:0;border-top:1px solid rgba(47,128,237,.6);transform:translateY(105%)}.rail-dr.on{transform:none}}
+        @media(max-width:899px){.rail-dr{left:0;top:auto;bottom:56px;width:100%;height:auto;max-height:46vh;border-right:0;border-top:1px solid rgba(47,128,237,.6);transform:translateY(105%)}.rail-dr.on{transform:none}}
 
         /* introdução (slogan) e editorial */
         .intro{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:1rem 2.5rem;align-items:center;padding:1.1rem 0;border-bottom:1px solid var(--border);position:relative}
@@ -849,13 +851,34 @@
         .brief.solo{grid-template-columns:minmax(0,1fr)}
         .brief-k{font:800 .62rem 'Inter',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-d);margin:0 0 .4rem}
         .brief-h{font:800 1.1rem/1.25 'Inter',sans-serif;letter-spacing:-.015em;color:#050B18;margin:0 0 .5rem;text-transform:none;border:0;padding:0}
-        .brief-p{font-size:.88rem;line-height:1.65;color:#3F3F46;max-width:60ch;margin:0}.brief-p a{color:var(--gold-d);font-weight:700}
-        @media(max-width:860px){.brief{grid-template-columns:minmax(0,1fr)}}
+        .brief-p{font:500 .9rem/1.65 'Inter',sans-serif;color:#3F3F46;max-width:56ch;margin:0;flex:1}
+        .brief-row{display:flex;gap:1.4rem;align-items:flex-start}
+        .brief-btns{display:flex;flex-direction:column;gap:.4rem;flex:none;min-width:130px}
+        .bb{display:block;padding:.48rem .9rem;border:1px solid #CFD9EA;background:#fff;color:#0B1220;font:700 .66rem 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;text-align:center;transition:border-color .15s,color .15s,box-shadow .15s}
+        .bb:hover{border-color:#2F80ED;color:#1D5FD1;box-shadow:0 0 10px -3px rgba(47,128,237,.6)}
+        #tv{scroll-margin-top:120px}
+        @media(max-width:860px){.brief{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.brief-row{flex-direction:column}.brief-btns{flex-direction:row;flex-wrap:wrap;width:100%}.bb{flex:1}}
         .enq-adm{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem;border-top:1px solid var(--border);padding-top:.8rem}
         .enq-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.5rem .6rem;background:#F8FAFE;border:1px solid var(--border);font-size:.82rem}
         .enq-row b{flex:1 1 220px;min-width:0}.enq-row label{display:inline-flex;align-items:center;gap:.3rem;font-size:.74rem;color:var(--muted)}
         .enq-row button{border:1px solid var(--border);background:#fff;padding:.3rem .6rem;font:700 .7rem 'Inter',sans-serif;cursor:pointer}.enq-row button.del{color:#B91C1C}
         .enq-opt{display:flex;gap:.4rem;margin-bottom:.4rem}.enq-opt input{flex:1}
+        @media(min-width:861px){
+            .tvrow .cmty[style*="display: block"]{display:flex!important;flex-direction:column;overflow:hidden}
+            .tvrow .cmty-grid{display:flex;grid-template-columns:none;gap:.6rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;flex:1 1 0;min-height:0}
+            .tvrow .cmty-grid::-webkit-scrollbar{display:none}
+            .tvrow .cmty-card{flex:0 0 calc(50% - .3rem);min-width:0;scroll-snap-align:start;overflow:hidden;justify-content:flex-start}
+            .tvrow .cmty-card strong{-webkit-line-clamp:2}
+            .tvrow .cmty-card .cmty-n{margin-top:auto}
+            .tvrow .cmty-card.o strong{-webkit-line-clamp:4;font-weight:700;font-size:.88rem;line-height:1.4}
+            .tvrow .cmty-card.o .cmty-n{border-top:1px solid rgba(47,128,237,.3);padding-top:.5rem}
+            .tvrow .cmty-card:nth-child(n+5){display:flex}
+            .tvrow .cmty-th{display:block!important;height:64px;flex:none;margin:0}
+            .tvrow .cmty-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        }
+        .cmty-tag.o{background:rgba(155,168,196,.14);border-color:rgba(155,168,196,.45);color:#C5D2EA}.cmty-nav{display:flex;gap:.3rem}.cmty-nav button{width:28px;height:28px;border:1px solid rgba(47,128,237,.5);background:transparent;color:#8DB8FF;font:700 1rem/1 'Inter',sans-serif;cursor:pointer;border-radius:0}
+        .cmty-nav button:hover{background:rgba(47,128,237,.22);color:#fff;border-color:#6FA8FF}
+        @media(max-width:860px){.cmty-nav{display:none}}
         .au-l{cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:rgba(47,128,237,.4);text-underline-offset:2px}.au-l:hover,.au-l:focus-visible{color:var(--gold-d);text-decoration-color:currentColor;outline:0}
         .vip-box{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.9rem}
         .vip-box input{flex:1 1 220px;min-width:0;padding:.5rem .7rem;border:1px solid var(--border);background:#fff;font-size:.8rem}
@@ -1056,7 +1079,7 @@
             <div class="brief-l">
                 <p class="brief-k">Editorial</p>
                 <h2 class="brief-h">Dados antes da opinião. Contexto antes da pressa.</h2>
-                <p class="brief-p">Análise assinada sobre economia, tecnologia, ciência e sociedade, com fontes à vista e <a href="/correcoes">correções públicas</a>. Debata os temas na <a href="/comunidade">Comunidade</a> e acompanhe tudo ao vivo na Fuzion TV.</p>
+                <div class="brief-row"><p class="brief-p">Análise assinada sobre economia, tecnologia, ciência e sociedade, com fontes à vista. Debata os temas com a comunidade e acompanhe tudo ao vivo.</p><div class="brief-btns"><a class="bb" href="/comunidade">Comunidade</a><a class="bb" href="#tv">Fuzion TV</a></div></div>
             </div>
             <div id="enq-box" hidden></div>
         </section>
@@ -1152,7 +1175,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             signInAnon();
-            $('dt').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase());
+            { const curto = matchMedia('(max-width:560px)').matches; $('dt').textContent = new Date().toLocaleDateString('pt-BR', curto ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase()); }
             if (adminToken) showP();
             load(); initEditor();
         });
@@ -1811,7 +1834,7 @@
             try { const c = JSON.parse(sessionStorage.getItem('fz_cm_' + tab) || 'null'); if (c && Date.now() - c.t < 600000) return CM.data[tab] = c.d; } catch (e) {}
             try {
                 const q = tab === 'top' ? '&top=1' : '';
-                const rs = await Promise.all(['peticao', 'votacao'].map(t => fetch(`/.netlify/functions/comunidade?tipo=${t}${q}`).then(r => r.json()).catch(() => ({ ok: false }))));
+                const rs = await Promise.all(['peticao', 'votacao', 'post'].map(t => fetch(`/.netlify/functions/comunidade?tipo=${t}${q}`).then(r => r.json()).catch(() => ({ ok: false }))));
                 if (!rs.some(d => d && d.ok)) { CM.bad = true; return null; }
                 const all = rs.flatMap(d => d && d.ok ? d.itens : []);
                 all.sort(tab === 'top' ? (x, y) => ((y.n || 0) - (x.n || 0)) || (y.t - x.t) : (x, y) => y.t - x.t);
@@ -1825,17 +1848,28 @@
             const num = n => (n || 0).toLocaleString('pt-BR');
             const MARCOS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 100000];
             const card = x => {
-                const pet = x.tipo === 'peticao', n = x.n || 0, fin = pet ? (x.meta || 100) : 0; let meta = MARCOS.find(m => m > n && (!fin || m <= fin)) || fin || n || 10; if (fin && n >= fin) meta = fin; const pct = Math.min(100, Math.round(n / meta * 100)), vis = n > 0 ? Math.max(pct, 6) : 0, enc = x.fim && x.fim < new Date().toISOString().slice(0, 10);
-                return `<a class="cmty-card" href="/comunidade/${x.tipo}/${esc(x.id)}">${x.img ? `<span class="cmty-th" style="background-image:url(/.netlify/functions/comunidade-img?id=${esc(x.id)}&v=${x.ed || x.t})"></span>` : ''}<small><em class="cmty-tag ${pet ? 'p' : 'v'}">${fzIcon(pet ? 'peticao' : 'votacao')}${pet ? 'Petição' : 'Votação'}</em> ${esc(x.autor || 'Assinante')} · ${when(x.t)}</small><strong>${esc(x.titulo)}</strong>`
-                    + `<span class="cmty-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${vis}%"></i></span>`
-                    + (pet ? `<span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} assinaturas</span>` : `<span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} votos · ${enc ? 'encerrada' : 'encerra em ' + String(x.fim || '').split('-').reverse().join('/')}</span>`) + `</a>`;
+                const pet = x.tipo === 'peticao', vot = x.tipo === 'votacao', n = x.n || 0, meta = pet ? Math.max(x.meta || 100, 1) : 0;
+                const pct = pet ? Math.min(100, Math.round(n / meta * 100)) : 0, vis = n > 0 ? Math.max(pct, 4) : 0, enc = x.fim && x.fim < new Date().toISOString().slice(0, 10);
+                const head = x.titulo || String(x.texto || '').slice(0, 160), tag = pet ? 'Petição' : vot ? 'Votação' : 'Publicação', cl = pet ? 'p' : vot ? 'v' : 'o', ic = pet ? 'peticao' : vot ? 'votacao' : 'post';
+                const rodape = pet ? `<span class="cmty-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${vis}%"></i></span><span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} assinaturas necessárias</span>`
+                    : vot ? `<span class="cmty-n"><b>${num(n)}</b> ${n === 1 ? 'voto' : 'votos'} · ${enc ? 'encerrada' : 'encerra em ' + String(x.fim || '').split('-').reverse().join('/')}</span>`
+                    : `<span class="cmty-n">${x.lk ? `<b>${num(x.lk)}</b> ${x.lk === 1 ? 'curtida' : 'curtidas'}` : 'Participe da conversa'}${x.cm ? ` · <b>${num(x.cm)}</b> ${x.cm === 1 ? 'comentário' : 'comentários'}` : ''}</span>`;
+                return `<a class="cmty-card ${cl}" href="/comunidade/${x.tipo}/${esc(x.id)}">${x.img ? `<span class="cmty-th" style="background-image:url(/.netlify/functions/comunidade-img?id=${esc(x.id)}&v=${x.ed || x.t})"></span>` : ''}<small><em class="cmty-tag ${cl}">${fzIcon(ic)}${tag}</em> ${esc(x.autor || 'Assinante')} · ${when(x.t)}</small><strong>${esc(head)}</strong>${rodape}</a>`;
             };
             const cta = (txt) => `<div class="cmty-empty">${txt}<br><a class="cmty-cta" href="/comunidade">Ir para a Comunidade</a></div>`;
             const cards = CM.bad ? cta('Petições, votações e publicações dos assinantes da Fuzion Insights. Participe e dê voz à sua opinião.')
                 : it.length ? it.map(card).join('') : cta('Ainda não há petições nem votações. Seja o primeiro a criar!');
-            box.innerHTML = `<div class="cmty-h"><b><a class="cmty-hb" href="/comunidade" aria-label="Ir para a Comunidade"><img class="cmty-logo" src="logo-quadrado.png" alt="" width="30" height="30">Comunidade</a></b>${`<div class="cmty-tabs" role="tablist"><button type="button" class="cmty-tab" role="tab" data-t="rec" aria-selected="${CM.tab === 'rec'}">Recentes</button><button type="button" class="cmty-tab" role="tab" data-t="top" aria-selected="${CM.tab === 'top'}">Mais votadas</button></div>`}</div><div class="cmty-grid">${cards}</div>`;
+            box.innerHTML = `<div class="cmty-h"><b><a class="cmty-hb" href="/comunidade" aria-label="Ir para a Comunidade"><img class="cmty-logo" src="logo-quadrado.png" alt="" width="30" height="30">Comunidade</a></b>${`<div class="cmty-tabs" role="tablist"><button type="button" class="cmty-tab" role="tab" data-t="rec" aria-selected="${CM.tab === 'rec'}">Recentes</button><button type="button" class="cmty-tab" role="tab" data-t="top" aria-selected="${CM.tab === 'top'}">Mais votadas</button></div>`}${it.length > 2 ? '<div class="cmty-nav"><button type="button" data-n="-1" aria-label="Anteriores">‹</button><button type="button" data-n="1" aria-label="Próximas">›</button></div>' : ''}</div><div class="cmty-grid">${cards}</div>`;
+            box.querySelectorAll('.cmty-nav button').forEach(b => b.onclick = () => { const g = box.querySelector('.cmty-grid'), c = g.firstElementChild; if (g && c) g.scrollBy({ left: (+b.dataset.n) * (c.offsetWidth + 10), behavior: 'smooth' }); });
+            try { syncTvH(); } catch (e) {}
             box.querySelectorAll('.cmty-tab').forEach(b => b.onclick = async () => { CM.tab = b.dataset.t; await cmLoad(CM.tab); cmDraw(); });
         }
+        function syncTvH() {   /* o painel da Comunidade tem a altura do card da TV; a TV mantém o tamanho normal */
+            const cm = $('cmty'), tv = document.querySelector('.tvrow .tv'); if (!cm || !tv) return;
+            const h = (innerWidth > 860 && tv.offsetHeight && getComputedStyle(tv).display !== 'none' && cm.style.display === 'block') ? tv.offsetHeight + 'px' : ''; if (cm.style.height !== h) cm.style.height = h;
+        }
+        addEventListener('resize', () => { try { syncTvH(); } catch (e) {} });
+        window.addEventListener('load', () => { try { const tv = document.querySelector('.tvrow .tv'); if (tv && window.ResizeObserver) new ResizeObserver(syncTvH).observe(tv); const cb = $('cmty'); if (cb && window.MutationObserver) new MutationObserver(syncTvH).observe(cb, { attributes: true, attributeFilter: ['style'] }); syncTvH(); } catch (e) {} });
         async function renderCmty(show) {
             const box = $('cmty'); if (!show) { box.style.display = 'none'; return; }
             if (box.dataset.ok) { box.style.display = 'block'; return; }
@@ -2138,12 +2172,20 @@
             if (e.target.closest('[data-tvcard]')) { e.preventDefault(); close(); const t = document.getElementById('tv'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         });
         addEventListener('keydown', e => { if (e.key === 'Escape' && cur) close(); });
-        document.addEventListener('click', e => { if (cur && !dr.contains(e.target) && !rail.contains(e.target)) close(); });   // clicou fora: recolhe
+        document.addEventListener('click', e => { if (cur && e.target.isConnected && !dr.contains(e.target) && !rail.contains(e.target)) close(); });   // clicou fora: recolhe
         const hdr = document.querySelector('.top-fixed');
-        const setNav = () => { if (!hdr) return; const tk = hdr.querySelector('.ticker-outer'), vis = tk && getComputedStyle(tk).display !== 'none', r = (vis ? tk.getBoundingClientRect().top : hdr.getBoundingClientRect().bottom), top = Math.max(0, Math.round(r)); document.documentElement.style.setProperty('--nav-h', top + 'px'); document.body.classList.toggle('rail-sc', top < 12); };   /* a barra começa na altura das cotações; se o menu some ao rolar, a logo entra no topo dela */
+        let navMax = 0;
+        const setNav = () => {   /* a barra acompanha as cotações em tempo real: sem saltos nem lacunas */
+            if (!hdr) return; const tk = hdr.querySelector('.ticker-outer'), vis = tk && getComputedStyle(tk).display !== 'none';
+            const top = Math.max(0, Math.round(vis ? tk.getBoundingClientRect().top : hdr.getBoundingClientRect().bottom));
+            navMax = Math.max(navMax, top, hdr.offsetHeight - (vis ? tk.offsetHeight : 0), 1);
+            const lg = Math.min(1, Math.max(0, 1 - top / navMax)), ft = document.querySelector('.site-footer'), rb = ft ? Math.max(0, Math.round(innerHeight - ft.getBoundingClientRect().top)) : 0, st = document.documentElement.style;
+            st.setProperty('--nav-h', top + 'px'); st.setProperty('--lg', lg.toFixed(2)); st.setProperty('--rail-b', rb + 'px');
+            const lo = rail.querySelector('.rail-logo'); if (lo) lo.classList.toggle('on', lg > .85);
+        };
         setNav(); addEventListener('resize', setNav); addEventListener('load', setNav); setTimeout(setNav, 800); setTimeout(setNav, 2500);
         if (hdr && window.MutationObserver) new MutationObserver(setNav).observe(hdr, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
-        const sc = () => setNav(); sc(); addEventListener('scroll', sc, { passive: true });
+        let qf = 0; const sc = () => { if (qf) return; qf = requestAnimationFrame(() => { qf = 0; setNav(); }); }; setNav(); addEventListener('scroll', sc, { passive: true });
         FZENQ.mount(document.getElementById('enq-box'), false, 'Enquete Fuzion').then(ok => { const bf = document.getElementById('brief'); if (bf && !ok) bf.classList.add('solo'); });
     })();
     </script>

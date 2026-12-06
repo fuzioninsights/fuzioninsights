@@ -508,3 +508,6 @@ a.chip:hover,a.chip:focus-visible{background:#fff;border-color:var(--gold-d);col
 .enq-o:hover .enq-t{background:#D6E4FB}.enq-o.me .enq-r b::after{content:" ✓";color:#1D5FD1}
 .enq-f{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.7rem;font:600 .7rem 'Inter',sans-serif;color:#6B7280}
 .enq-dots{display:inline-flex;gap:5px}.enq-dots button{width:8px;height:8px;padding:0;border:0;background:#C9D6EE;cursor:pointer;border-radius:0}.enq-dots button.on{background:#2F80ED;box-shadow:0 0 6px #2F80ED}
+
+/* ícones das redes no rodapé: o brilho/zoom não são mais cortados nas laterais */
+.f-socials{overflow:visible}.f-socials a{padding:.4rem!important;overflow:visible}.f-socials a svg{overflow:visible}
