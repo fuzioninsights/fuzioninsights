@@ -26,12 +26,15 @@ exports.handler = async (event) => {
   if (!id) return { statusCode: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }, body: 'Função ativa, mas nenhum ID de artigo foi informado. Use /s/ID-DO-ARTIGO' };
 
   let target = `${site}/artigo.html?id=${encodeURIComponent(id)}`;   // usado se o artigo não for encontrado
-  let a = null;
-  try {
-    const url = `${DB}/artigos.json?orderBy=${encodeURIComponent('"id"')}&equalTo=${encodeURIComponent(JSON.stringify(id))}`;
-    const d = await (await fetch(url)).json();
-    if (d && !d.error) a = Object.values(d)[0] || null;
-  } catch (e) {}
+  let a = null, key = '';
+  const get = async p => { try { const r = await fetch(`${DB}/${p}`); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const okKey = k => /^[-\w]{10,40}$/.test(k || '');
+  {   // 1) consulta indexada; 2) sem índice: procura o id na lista e lê o artigo pela chave
+    const d = await get(`artigos.json?orderBy=${encodeURIComponent('"id"')}&equalTo=${encodeURIComponent(JSON.stringify(id))}`);
+    if (d && !d.error && Object.keys(d).length) { key = Object.keys(d)[0]; a = d[key]; }
+    if (!a) { const L = await get('lista.json'); const k = L && !L.error ? Object.keys(L).find(x => L[x] && L[x].id === id) : null; if (k) { const f = await get(`artigos/${encodeURIComponent(k)}.json`); if (f && !f.error) { a = f; key = k; } } }
+    if (!a && okKey(id)) { const f = await get(`artigos/${encodeURIComponent(id)}.json`); if (f && !f.error && f.title) { a = f; key = id; } }
+  }
   if (!a) return { statusCode: 302, headers: { Location: target } };
   target = `${site}/artigo/${encodeURIComponent(a.slug || slugFromTitle(a.title))}`;
 
@@ -44,7 +47,7 @@ exports.handler = async (event) => {
   const alt = a.imageCaption || a.title;
   const tags = (Array.isArray(a.tags) ? a.tags : Object.values(a.tags || {})).slice(0, 8);
   const shareUrl = `${site}/s/${encodeURIComponent(id)}`;
-  const img = a.image || a.og ? `${site}/img/${encodeURIComponent(id)}.jpg?v=${a.ogv || 1}` : '';
+  const img = (a.image || a.og) ? `${site}/img/${encodeURIComponent(id)}.jpg?v=${a.ogv || 1}${okKey(key) ? '&k=' + encodeURIComponent(key) : ''}` : `${site}/og-default.jpg`;   // sem capa: imagem padrão da marca
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">

@@ -516,3 +516,6 @@ a.chip:hover,a.chip:focus-visible{background:#fff;border-color:var(--gold-d);col
 .mg-cm nav{display:none!important}
 .mg-cm{padding:.7rem 1rem!important;gap:.6rem 1.2rem!important;justify-content:space-between}
 .mg-cm .mg-cm-go{padding:.55rem 1rem}
+
+/* ao puxar o rodapé para cima não aparece faixa branca: o fundo atrás do documento é preto */
+html{background:#050B18}

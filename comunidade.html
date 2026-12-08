@@ -601,6 +601,12 @@ main.page.cm.cm-wrap{max-width:1400px;grid-template-columns:minmax(0,700px) 340p
 .cm-cov-edit{margin:.2rem 0 .6rem}.cm-cov-edit .cm-cov{border:1px solid #CFD9EA}
 .cm-pform select,.cm-pform datalist{display:none}
 @media(max-width:560px){.cm-pav{margin-top:-40px}.cm-pav .cm-av.xl{width:84px;height:84px}.cm-chat-msgs{height:300px}}
+/* v16: Pessoas e perfil: o botão Seguir sempre cabe (sem estourar nem "dançar" no celular) */
+.cm-prow{overflow:hidden;flex-wrap:nowrap}
+.cm-prow>.cm-who{flex:1 1 0;min-width:0}
+.cm-prow>.cm-btn,.cm-prow>button{flex:none;white-space:nowrap;padding:.5rem .85rem}
+.cm-pbody{flex-wrap:wrap}.cm-pbtns{margin-left:auto;flex:none;padding-top:.7rem}
+@media(max-width:560px){.cm-pbody{flex-direction:column;align-items:flex-start}.cm-pbtns{width:100%;margin-left:0;padding-top:0}.cm-pbtns .cm-btn{flex:1;white-space:nowrap}.cm-prow{padding:.7rem .75rem;gap:.5rem}.cm-prow .cm-who em{display:none}}
 </style>
 <section class="cm-panel" aria-label="Painel da Comunidade">
     <div class="cm-panel-in">
@@ -730,10 +736,9 @@ const MARCOS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 10000
 const prog = it => {   // a barra acompanha o PRÓXIMO MARCO (10, 25, 50, 100…) até a meta final: com poucas assinaturas já enche de verdade
   if (it.tipo === 'post') return null;
   const n = it.n || 0, fin = it.tipo === 'peticao' ? (it.meta || 100) : 0;
-  let meta = MARCOS.find(m => m > n && (!fin || m <= fin)) || fin || n || 10;
-  if (fin && n >= fin) meta = fin;
+  let meta = fin || MARCOS.find(m => m > n) || n || 10;   // petição: a barra segue a META REAL; votação: próximo marco
   const pct = Math.min(100, Math.round(n / meta * 100));
-  return { n, meta, fin, pct, lbl: n > 0 && pct < 1 ? '<1%' : pct + '%', vis: n > 0 ? Math.max(pct, 6) : 0, un: it.tipo === 'peticao' ? 'assinaturas' : 'votos' };
+  return { n, meta, fin, pct, lbl: n > 0 && pct < 1 ? '<1%' : pct + '%', vis: n > 0 ? Math.max(pct, 3) : 0, un: it.tipo === 'peticao' ? 'assinaturas' : 'votos' };
 };
 const barHTML = (p, cls) => `<span class="${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.vis}%"></i></span>`;
 const recTxt = it => { const p = prog(it); return p ? `<b>${num(p.n)}</b> de ${num(p.meta)} ${p.un}` : `${num(it.n)} ${it.n === 1 ? 'curtida' : 'curtidas'}`; };
@@ -866,7 +871,7 @@ function card(it) {
   let body = '', sign = '';
   if (it.tipo === 'peticao') {
     const p = prog(it);
-    body = `<h3 class="cm-title">${esc(it.titulo)}</h3>${txtOf(it)}${coverOf(it)}${barHTML(p, 'cm-prog')}<div class="cm-cnt"><span class="cm-pct">${p.lbl}</span><b>${num(p.n)}</b> de ${num(p.meta)} assinaturas${p.fin && p.fin !== p.meta ? `<em class="cm-goal">· meta final ${num(p.fin)}</em>` : ''}</div>`;
+    body = `<h3 class="cm-title">${esc(it.titulo)}</h3>${txtOf(it)}${coverOf(it)}${barHTML(p, 'cm-prog')}<div class="cm-cnt"><b>${num(p.n)}</b> de ${num(p.meta)} assinaturas</div>`;
     sign = `<button type="button" class="cm-btn cm-sign${mine ? ' done' : ''}" data-a="${mine ? 'des' : 'sign'}" data-id="${it.id}">${mine ? fzIcon('check') + 'Você assinou' : fzIcon('peticao') + 'Assinar petição'}</button>`;
   } else if (it.tipo === 'votacao') {
     const enc = it.fim && it.fim < hoje(), total = (it.v || []).reduce((a, b) => a + b, 0), showRes = !!mine || enc || own, p = prog(it);
@@ -1089,7 +1094,7 @@ function paintProf() {
   const sg = own ? (pf.sg !== undefined ? pf.sg : m.sg) : pf.sg, sn = own ? (m.sn !== undefined ? m.sn : pf.sn) : pf.sn, ref = user || pf.uid;
   const partic = own ? Object.entries(m.meus || {}).sort((a, b) => b[0] < a[0] ? -1 : 1) : [];
   box.innerHTML = `<div class="cm-pcard col cm-prof"><div class="cm-cov">${cv ? `<img src="${IMGF}?cv=${encodeURIComponent(pf.uid)}&v=${cv}" alt="" onerror="this.remove()">` : ''}</div><div class="cm-pbody"><div class="cm-pav">${avHTML(pf.uid, nome, fv, 'xl')}</div><div class="cm-pinfo"><h2>${esc(nome)}</h2>${user ? `<a class="cm-handle" href="${profUrl(user)}">@${esc(user)}</a>` : ''}${cin ? `<p class="cm-pmut">${esc(cin)}</p>` : ''}<p class="cm-pstat"><b>${num(pf.n)}</b> ${pf.n === 1 ? 'publicação' : 'publicações'} · <b>${num(sg)}</b> ${sg === 1 ? 'seguidor' : 'seguidores'} · <b>${num(sn)}</b> seguindo</p>${own ? `<p class="cm-pmut">${esc(FZAuth.user.email)} <em>(só você vê)</em></p>` : ''}</div><div class="cm-pbtns">${own ? '<button class="cm-btn ghost" type="button" data-a="edit-prof">' + fzIcon('edit') + 'Editar perfil</button>' : followBtn(pf.uid)}</div></div>
-      <div class="cm-plink"><span class="cm-plink-l">Link do perfil</span><code>${esc(location.host)}/comunidade/${esc(ref)}</code><button class="cm-btn ghost sm" type="button" data-a="copy-prof" data-ref="${esc(ref)}">Copiar</button></div></div>
+</div>
     ${own ? `<form class="cm-pform" id="cm-pform" hidden novalidate><h4 class="cm-fh">Editar perfil</h4>
       <label>Capa do perfil</label><div class="cm-cov-edit"><div class="cm-cov" id="me-cov-prev">${cv ? `<img src="${IMGF}?cv=${encodeURIComponent(pf.uid)}&v=${cv}" alt="" onerror="this.remove()">` : ''}</div><div class="cm-me-btns" style="margin-top:.6rem"><button class="cm-btn ghost" type="button" id="me-capa">${fzIcon('camera')}${cv ? 'Trocar capa' : 'Enviar capa'}</button>${cv ? '<button class="cm-btn ghost" type="button" id="me-capax">Remover capa</button>' : ''}</div><input type="file" id="me-cfile" accept="image/jpeg,image/png,image/webp" hidden><small id="me-cmsg">Imagem larga (3:1), cortada e reduzida automaticamente.</small></div>
       <div class="cm-me-av">${avHTML(pf.uid, nome, fv, 'xl')}<div><div class="cm-me-btns"><button class="cm-btn ghost" type="button" id="me-foto">${fzIcon('camera')}${fv ? 'Trocar foto' : 'Enviar foto'}</button>${fv ? '<button class="cm-btn ghost" type="button" id="me-fotox">Remover foto</button>' : ''}</div><input type="file" id="me-file" accept="image/jpeg,image/png,image/webp" hidden><small id="me-fmsg">Foto quadrada, reduzida automaticamente.</small></div></div>

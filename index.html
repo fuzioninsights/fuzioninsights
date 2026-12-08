@@ -868,19 +868,27 @@
             .tvrow .cmty[style*="display: block"]{display:flex!important;flex-direction:column;overflow:hidden}
             .tvrow .cmty-grid{display:flex;grid-template-columns:none;gap:.6rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;flex:1 1 0;min-height:0}
             .tvrow .cmty-grid::-webkit-scrollbar{display:none}
-            .tvrow .cmty-card{flex:0 0 calc(50% - .3rem);min-width:0;scroll-snap-align:start;overflow:hidden;justify-content:flex-start}
+            .tvrow .cmty-card{flex:0 0 218px;min-width:0;scroll-snap-align:start;overflow:hidden;justify-content:flex-start;padding:.55rem .6rem;gap:.35rem}
             .tvrow .cmty-card strong{-webkit-line-clamp:2}
             .tvrow .cmty-card .cmty-n{margin-top:auto}
             .tvrow .cmty-card.o strong{-webkit-line-clamp:4;font-weight:700;font-size:.88rem;line-height:1.4}
             .tvrow .cmty-card.o .cmty-n{border-top:1px solid rgba(47,128,237,.3);padding-top:.5rem}
             .tvrow .cmty-card:nth-child(n+5){display:flex}
-            .tvrow .cmty-th{display:block!important;height:64px;flex:none;margin:0}
+            .tvrow .cmty-th{display:block!important;width:100%;height:auto;aspect-ratio:16/9;flex:none;margin:0;background-size:cover;background-position:center}
             .tvrow .cmty-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
         }
         .cmty-tag.o{background:rgba(155,168,196,.14);border-color:rgba(155,168,196,.45);color:#C5D2EA}.cmty-nav{display:flex;gap:.3rem}.cmty-nav button{width:28px;height:28px;border:1px solid rgba(47,128,237,.5);background:transparent;color:#8DB8FF;font:700 1rem/1 'Inter',sans-serif;cursor:pointer;border-radius:0}
         .cmty-nav button:hover{background:rgba(47,128,237,.22);color:#fff;border-color:#6FA8FF}
         @media(max-width:860px){.cmty-nav{display:none}}
         html,body{overflow-x:clip}
+        @media(max-width:899px){
+            .rail-dr[data-k="tv"]{max-height:none;height:auto}
+            .rail-dr[data-k="tv"] .rd-body{overflow:visible;flex:none;padding:.65rem .8rem .8rem}
+            .rail-dr[data-k="tv"] .rd-note{display:none}
+            .rail-dr[data-k="tv"] .rd-h{padding:.5rem .8rem}
+            .rail-dr[data-k="tv"] .rd-lk{margin-top:.6rem;padding:.5rem .8rem}
+            .rail-dr[data-k="rank"]{max-height:58vh}
+        }
         .sl-slide .cv{aspect-ratio:16/9!important}
         .sl-slide .cv img,.card .cv img{width:100%;height:100%;object-fit:cover}
         @media(min-width:561px){.card .cv{aspect-ratio:16/9!important;height:auto!important;min-height:0!important}}
@@ -1854,7 +1862,7 @@
             const MARCOS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 100000];
             const card = x => {
                 const pet = x.tipo === 'peticao', vot = x.tipo === 'votacao', n = x.n || 0, meta = pet ? Math.max(x.meta || 100, 1) : 0;
-                const pct = pet ? Math.min(100, Math.round(n / meta * 100)) : 0, vis = n > 0 ? Math.max(pct, 4) : 0, enc = x.fim && x.fim < new Date().toISOString().slice(0, 10);
+                const pct = pet ? Math.min(100, Math.round(n / meta * 100)) : 0, vis = n > 0 ? Math.max(pct, 3) : 0, enc = x.fim && x.fim < new Date().toISOString().slice(0, 10);
                 const head = x.titulo || String(x.texto || '').slice(0, 160), tag = pet ? 'Petição' : vot ? 'Votação' : 'Publicação', cl = pet ? 'p' : vot ? 'v' : 'o', ic = pet ? 'peticao' : vot ? 'votacao' : 'post';
                 const rodape = pet ? `<span class="cmty-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${vis}%"></i></span><span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} assinaturas necessárias</span>`
                     : vot ? `<span class="cmty-n"><b>${num(n)}</b> ${n === 1 ? 'voto' : 'votos'} · ${enc ? 'encerrada' : 'encerra em ' + String(x.fim || '').split('-').reverse().join('/')}</span>`
@@ -2138,27 +2146,30 @@
             body.innerHTML = (t ? `<div class="rd-tv"><iframe src="${esc(t.src)}" title="Fuzion TV" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="rd-note"><b>${esc(t.t)}</b> — você pode continuar navegando enquanto assiste.</p>` : '<p class="rd-empty">A programação da Fuzion TV será exibida aqui assim que houver transmissão ou vídeos configurados.</p>')
                 + `<a class="rd-lk" href="#tv" data-tvcard>Ver todos os canais</a><a class="rd-lk gh" href="https://youtube.com/${esc(h)}" target="_blank" rel="noopener">Canal no YouTube ↗</a>`;
         }
-        async function showRank(tab) {
-            tt.textContent = 'Ranking e online';
-            tab = tab || 'online';
-            body.innerHTML = `<div class="rd-tabs"><button type="button" data-rt="online" class="${tab === 'online' ? 'on' : ''}">Online agora</button><button type="button" data-rt="rank" class="${tab === 'rank' ? 'on' : ''}">Ranking da rede</button></div><div id="rd-list"><p class="rd-empty">Carregando…</p></div><a class="rd-lk" href="/comunidade">Abrir a Comunidade e o chat</a>`;
-            const box = $('rd-list');
+        const rkCache = {};
+        async function showRank(tab) {   // as abas ficam fixas; só a lista muda (sem piscar)
+            tt.textContent = 'Ranking e online'; tab = tab || 'online';
+            if (!body.querySelector('.rd-tabs')) body.innerHTML = '<div class="rd-tabs"><button type="button" data-rt="online">Online agora</button><button type="button" data-rt="rank">Ranking da rede</button></div><div id="rd-list" style="min-height:230px"></div><a class="rd-lk" href="/comunidade">Abrir a Comunidade e o chat</a>';
+            body.querySelectorAll('[data-rt]').forEach(b => b.classList.toggle('on', b.dataset.rt === tab));
+            const box = $('rd-list'), c = rkCache[tab];
+            if (c) box.innerHTML = c.h; else box.innerHTML = '<p class="rd-empty">Carregando…</p>';
+            if (c && Date.now() - c.t < 30000) return;
             try {
+                let h;
                 if (tab === 'online') {
                     const d = await (await fetch(`${API}?online=1`)).json();
-                    if (cur !== 'rank') return;
-                    box.innerHTML = d.ok && d.itens.length ? `<p class="rd-note" style="margin:0 0 .4rem"><b>${d.total}</b> ${d.total === 1 ? 'pessoa online' : 'pessoas online'} agora</p>` + d.itens.slice(0, 20).map(x => `<a class="rd-row" href="${ref(x)}">${av(x)}<span class="t"><b>${esc(x.nome)}</b><em>${x.cin ? esc(x.cin) : (x.user ? '@' + esc(x.user) : 'Online')}</em></span><i class="dot"></i></a>`).join('') : '<p class="rd-empty">Ninguém online agora. Entre na Comunidade e seja o primeiro!</p>';
+                    h = d.ok && d.itens.length ? `<p class="rd-note" style="margin:0 0 .4rem"><b>${d.total}</b> ${d.total === 1 ? 'pessoa online' : 'pessoas online'} agora</p>` + d.itens.slice(0, 20).map(x => `<a class="rd-row" href="${ref(x)}">${av(x)}<span class="t"><b>${esc(x.nome)}</b><em>${x.cin ? esc(x.cin) : (x.user ? '@' + esc(x.user) : 'Online')}</em></span><i class="dot"></i></a>`).join('') : '<p class="rd-empty">Ninguém online agora. Entre na Comunidade e seja o primeiro!</p>';
                 } else {
-                    const d = await (await fetch(`${API}?ranking=1`)).json();
-                    if (cur !== 'rank') return;
-                    const L = d.ok ? (d.seguidos.length ? d.seguidos : d.ativos) : [];
-                    box.innerHTML = L.length ? L.map((x, i) => `<a class="rd-row" href="${ref(x)}"><span class="rd-pos">${i + 1}</span>${av(x)}<span class="t"><b>${esc(x.nome)}</b><em>${x.v} ${d.seguidos.length ? (x.v === 1 ? 'seguidor' : 'seguidores') : 'publicações'}</em></span></a>`).join('') : '<p class="rd-empty">O ranking aparece quando a rede começar a ganhar movimento.</p>';
+                    const d = await (await fetch(`${API}?ranking=1`)).json(), L = d.ok ? (d.seguidos.length ? d.seguidos : d.ativos) : [];
+                    h = L.length ? L.map((x, i) => `<a class="rd-row" href="${ref(x)}"><span class="rd-pos">${i + 1}</span>${av(x)}<span class="t"><b>${esc(x.nome)}</b><em>${x.v} ${d.seguidos.length ? (x.v === 1 ? 'seguidor' : 'seguidores') : 'publicações'}</em></span></a>`).join('') : '<p class="rd-empty">O ranking aparece quando a rede começar a ganhar movimento.</p>';
                 }
-            } catch (e) { if (cur === 'rank') box.innerHTML = '<p class="rd-empty">Não foi possível carregar agora.</p>'; }
+                rkCache[tab] = { t: Date.now(), h };
+                const on = body.querySelector('.rd-tabs .on'); if (cur === 'rank' && on && on.dataset.rt === tab && $('rd-list')) $('rd-list').innerHTML = h;
+            } catch (e) { if (cur === 'rank' && !c && $('rd-list')) $('rd-list').innerHTML = '<p class="rd-empty">Não foi possível carregar agora.</p>'; }
         }
         function open(which) {
             if (cur === which) return close();
-            cur = which; dr.classList.add('on'); dr.setAttribute('aria-hidden', 'false');
+            cur = which; dr.dataset.k = which; dr.classList.add('on'); dr.setAttribute('aria-hidden', 'false');
             rail.querySelectorAll('[data-dr]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.dr === which)));
             clearInterval(tm);
             if (which === 'tv') showTV(); else showRank('online');
@@ -2167,7 +2178,8 @@
             const d = e.target.closest('[data-dr]'); if (d) { open(d.dataset.dr); return; }
             const g = e.target.closest('[data-go]'); if (!g) return; e.preventDefault();
             close();
-            const t = g.dataset.go === 'top' ? null : (document.getElementById(g.dataset.go) || document.querySelector('.' + g.dataset.go));
+            let t = g.dataset.go === 'top' ? null : (document.getElementById(g.dataset.go) || document.querySelector('.' + g.dataset.go));
+            if (t && ['sticky', 'fixed'].some(p => [t, t.parentElement, t.parentElement && t.parentElement.parentElement].some(e => e && getComputedStyle(e).position === p))) t = document.getElementById('ft') || t;
             if (!t) return window.scrollTo({ top: 0, behavior: 'smooth' });
             const y = t.getBoundingClientRect().top + scrollY - (((document.querySelector('.top-fixed') || {}).offsetHeight) || 60) - 12; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         });
