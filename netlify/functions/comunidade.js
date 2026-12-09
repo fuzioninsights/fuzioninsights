@@ -193,7 +193,7 @@ exports.handler = async (event) => {
         const ids = Object.entries(lista || {}).sort((a, b) => (b[0] < a[0] ? -1 : 1));
         const itens = (await Promise.all(ids.slice(0, 30).map(([id, v]) => (v && TIPOS.includes(v.tp) ? fbq(`${v.tp}/${id}`, 'x=1').then(it => (it ? pub(v.tp, id, it) : null)) : null)))).filter(Boolean);
         if (!pf && !itens.length) return out(404, { ok: false, erro: 'nao_existe' });
-        const perfil = { uid, nome: (pf && pf.nome) || (itens[0] && itens[0].autor) || 'Assinante', user: (pf && pf.user) || '', fv: (pf && pf.fv) || 0, cv: (pf && pf.cv) || 0, cin: (pf && pf.cin) || '', n: ids.length, sg: Math.max(0, (pf && pf.sg) || 0), sn: Math.max(0, (pf && pf.sn) || 0) };
+        const perfil = { uid, nome: (pf && pf.nome) || (itens[0] && itens[0].autor) || 'Assinante', user: (pf && pf.user) || '', fv: (pf && pf.fv) || 0, cv: (pf && pf.cv) || 0, cin: (pf && pf.cin) || '', bio: (pf && pf.bio) || '', n: ids.length, sg: Math.max(0, (pf && pf.sg) || 0), sn: Math.max(0, (pf && pf.sn) || 0) };
         return out(200, { ok: true, perfil, itens }, { 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
       }
       if (q.feed) {                    // feed único: todos os tipos juntos (recentes ou mais votados)
@@ -262,7 +262,7 @@ exports.handler = async (event) => {
         fbq(`meus/${me.uid}`, 'x=1'), fbq(`porautor/${me.uid}`, 'x=1'), fbq(`perfis/${me.uid}`, 'x=1').catch(() => null), assinante(me.email, me.adm), fbq(`likes/${me.uid}`, 'x=1'), fbq(`seguindo/${me.uid}`, 'x=1')
       ]);
       if (perfil && perfil.nome && !perfil.user) perfil = await garantePerfil(me);   // quem já tem perfil e ainda não tem @ ganha um
-      return out(200, { ok: true, assinante: sub, adm: me.adm, uid: me.uid, nome: (perfil && perfil.nome) || '', fv: (perfil && perfil.fv) || 0, cv: (perfil && perfil.cv) || 0, cid: (perfil && perfil.cid) || '', cin: (perfil && perfil.cin) || '', on: !!(perfil && perfil.nome && !perfil.off), user: (perfil && perfil.user) || '', sg: Math.max(0, (perfil && perfil.sg) || 0), sn: Math.max(0, (perfil && perfil.sn) || 0), seg: seg || {}, meus: meus || {}, criados: criados || {}, likes: likes || {} });
+      return out(200, { ok: true, assinante: sub, adm: me.adm, uid: me.uid, nome: (perfil && perfil.nome) || '', fv: (perfil && perfil.fv) || 0, cv: (perfil && perfil.cv) || 0, bio: (perfil && perfil.bio) || '', cid: (perfil && perfil.cid) || '', cin: (perfil && perfil.cin) || '', on: !!(perfil && perfil.nome && !perfil.off), user: (perfil && perfil.user) || '', sg: Math.max(0, (perfil && perfil.sg) || 0), sn: Math.max(0, (perfil && perfil.sn) || 0), seg: seg || {}, meus: meus || {}, criados: criados || {}, likes: likes || {} });
     }
     if (acao === 'perfil') {
       const pf = (await fbq(`perfis/${me.uid}`, 'x=1').catch(() => null)) || {};
@@ -283,13 +283,14 @@ exports.handler = async (event) => {
           await propaga(me.uid, { uh: u });
         }
       }
+      if (b.bio !== undefined) patch.bio = one(b.bio, 160) || null;
       if (b.cidade !== undefined) {
         const nome = one(b.cidade, 40).replace(/[^\p{L}\p{N} .'\-\/,]/gu, '').trim();
         if (nome && nome.length < 2) return out(400, { ok: false, erro: 'cidade' });
         patch.cin = nome || null; patch.cid = slugCidade(nome) || null;
       }
       if (Object.keys(patch).length) await fbw(`perfis/${me.uid}`, 'PATCH', patch);
-      return out(200, { ok: true, nome: patch.nome || pf.nome || '', user, cin: patch.cin === undefined ? (pf.cin || '') : (patch.cin || ''), cid: patch.cid === undefined ? (pf.cid || '') : (patch.cid || '') });
+      return out(200, { ok: true, bio: patch.bio === undefined ? (pf.bio || '') : (patch.bio || ''), nome: patch.nome || pf.nome || '', user, cin: patch.cin === undefined ? (pf.cin || '') : (patch.cin || ''), cid: patch.cid === undefined ? (pf.cid || '') : (patch.cid || '') });
     }
 
 

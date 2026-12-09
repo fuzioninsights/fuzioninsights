@@ -121,6 +121,22 @@
   status = 200
 
 # a rede social: /comunidade/perfil, /comunidade/pessoas, /comunidade/<usuario>, /comunidade/peticao/<código> ...
+# Links diretos com capa (título + imagem para as redes), sem mudar o endereço
+[[redirects]]
+  from = "/comunidade/peticao/:id"
+  to = "/.netlify/functions/pagina-og?kind=com&tipo=peticao&id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/comunidade/votacao/:id"
+  to = "/.netlify/functions/pagina-og?kind=com&tipo=votacao&id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/comunidade/post/:id"
+  to = "/.netlify/functions/pagina-og?kind=com&tipo=post&id=:id"
+  status = 200
+
 [[redirects]]
   from = "/comunidade/*"
   to = "/comunidade.html"
@@ -175,7 +191,7 @@
 # Endereço novo: qualquer /artigo/nome-da-materia abre a página do artigo
 [[redirects]]
   from = "/artigo/*"
-  to = "/artigo.html"
+  to = "/.netlify/functions/pagina-og?kind=artigo&slug=:splat"
   status = 200
 
 # Feed RSS dos artigos (fonte da newsletter automática)

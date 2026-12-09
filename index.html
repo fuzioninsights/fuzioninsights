@@ -24,7 +24,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>try{if(localStorage.getItem('fz_consent')==='essential'){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}}catch(e){}</script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6909799094388328" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261209">
     <style>
         .status-bar{background:var(--bg-s);border-bottom:1px solid var(--border);padding:.45rem var(--gutter)}
         .status-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem;font-size:.68rem;color:var(--muted);text-transform:uppercase;font-weight:600}
@@ -880,7 +880,13 @@
         .cmty-tag.o{background:rgba(155,168,196,.14);border-color:rgba(155,168,196,.45);color:#C5D2EA}.cmty-nav{display:flex;gap:.3rem}.cmty-nav button{width:28px;height:28px;border:1px solid rgba(47,128,237,.5);background:transparent;color:#8DB8FF;font:700 1rem/1 'Inter',sans-serif;cursor:pointer;border-radius:0}
         .cmty-nav button:hover{background:rgba(47,128,237,.22);color:#fff;border-color:#6FA8FF}
         @media(max-width:860px){.cmty-nav{display:none}}
+        html{background:#050B18}
+        @media(min-width:900px){body.has-rail .mega{padding-left:60px;box-sizing:border-box}}   /* o menu das seções não fica por baixo da barra lateral */
         html,body{overflow-x:clip}
+        .tvrow .cmty-grid>.cmty-card{flex:0 0 218px!important;width:218px!important;max-width:218px!important}
+        @media(max-width:860px){.tvrow .cmty-grid>.cmty-card{flex:0 0 min(236px,76vw)!important;width:min(236px,76vw)!important;max-width:none!important}.tvrow .cmty-th{display:block!important;width:100%;height:auto;aspect-ratio:16/9;background-size:cover;background-position:center}}
+        @keyframes fzflash{0%,100%{box-shadow:0 0 0 0 rgba(47,128,237,0)}30%{box-shadow:0 0 0 3px rgba(47,128,237,.9),0 0 26px rgba(47,128,237,.7)}}
+        .flash{animation:fzflash 1.6s ease}
         @media(max-width:899px){
             .rail-dr[data-k="tv"]{max-height:none;height:auto}
             .rail-dr[data-k="tv"] .rd-body{overflow:visible;flex:none;padding:.65rem .8rem .8rem}
@@ -1176,7 +1182,7 @@
         <p class="f-copy">© <span data-year>2026</span> Fuzion Insights. Todos os direitos reservados.</p>
     </div></footer>
 
-    <script src="site.js"></script>
+    <script src="site.js?v=20261209"></script>
     <script>
         window.FZ_HOME = true;
         let db = {}, sec = 'Home', editingKey = null, dirty = false, tagFilter = '', premiumLoaded = true;
@@ -2180,8 +2186,14 @@
             close();
             let t = g.dataset.go === 'top' ? null : (document.getElementById(g.dataset.go) || document.querySelector('.' + g.dataset.go));
             if (t && ['sticky', 'fixed'].some(p => [t, t.parentElement, t.parentElement && t.parentElement.parentElement].some(e => e && getComputedStyle(e).position === p))) t = document.getElementById('ft') || t;
+            const lado = t && (t.closest('aside') || (t.parentElement && t.parentElement.closest('aside')));
+            if (g.dataset.go === 'side-news' && lado && lado.parentElement && getComputedStyle(lado).position === 'sticky') {   // Briefing fica no fim da coluna fixa: vai até o fim da lista
+                const alvo = lado.parentElement.getBoundingClientRect().bottom + scrollY - innerHeight + 24; window.scrollTo({ top: Math.max(0, alvo), behavior: 'smooth' }); return;
+            }
             if (!t) return window.scrollTo({ top: 0, behavior: 'smooth' });
             const y = t.getBoundingClientRect().top + scrollY - (((document.querySelector('.top-fixed') || {}).offsetHeight) || 60) - 12; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            const hl = document.getElementById(g.dataset.go) || document.querySelector('.' + g.dataset.go);   // destaca o bloco pedido (Mais lidos / Briefing)
+            if (hl && hl.offsetParent !== null) setTimeout(() => { hl.classList.add('flash'); setTimeout(() => hl.classList.remove('flash'), 1800); const i = hl.querySelector('input[type=email]'); if (i && matchMedia('(hover:hover)').matches) i.focus({ preventScroll: true }); }, 500);
         });
         dr.addEventListener('click', e => {
             if (e.target.closest('[data-dr-close]')) return close();

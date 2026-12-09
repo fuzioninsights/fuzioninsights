@@ -16,7 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>try{if(localStorage.getItem('fz_consent')==='essential'){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}}catch(e){}</script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6909799094388328" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/style.css?v=20261209">
 </head>
 <body>
     <div class="top-fixed">
@@ -601,12 +601,16 @@ main.page.cm.cm-wrap{max-width:1400px;grid-template-columns:minmax(0,700px) 340p
 .cm-cov-edit{margin:.2rem 0 .6rem}.cm-cov-edit .cm-cov{border:1px solid #CFD9EA}
 .cm-pform select,.cm-pform datalist{display:none}
 @media(max-width:560px){.cm-pav{margin-top:-40px}.cm-pav .cm-av.xl{width:84px;height:84px}.cm-chat-msgs{height:300px}}
+/* v17: card do perfil em coluna (capa em cima, foto sobreposta) e descrição */
+.cm-pcard.col{flex-direction:column;align-items:stretch;gap:0;flex-wrap:nowrap}
+.cm-pcard.col>.cm-cov{width:100%;flex:none}
+.cm-bio{margin:.45rem 0 0;max-width:60ch;font-size:.88rem;line-height:1.5;color:#334155;word-break:break-word}
 /* v16: Pessoas e perfil: o botão Seguir sempre cabe (sem estourar nem "dançar" no celular) */
 .cm-prow{overflow:hidden;flex-wrap:nowrap}
 .cm-prow>.cm-who{flex:1 1 0;min-width:0}
 .cm-prow>.cm-btn,.cm-prow>button{flex:none;white-space:nowrap;padding:.5rem .85rem}
 .cm-pbody{flex-wrap:wrap}.cm-pbtns{margin-left:auto;flex:none;padding-top:.7rem}
-@media(max-width:560px){.cm-pbody{flex-direction:column;align-items:flex-start}.cm-pbtns{width:100%;margin-left:0;padding-top:0}.cm-pbtns .cm-btn{flex:1;white-space:nowrap}.cm-prow{padding:.7rem .75rem;gap:.5rem}.cm-prow .cm-who em{display:none}}
+@media(max-width:560px){.cm-pbody{flex-direction:column;align-items:flex-start}.cm-pbtns{margin-left:0;padding-top:0}.cm-pbtns .cm-btn{flex:none;width:auto;min-width:110px;white-space:nowrap}.cm-prow{padding:.7rem .75rem;gap:.5rem}.cm-prow .cm-who em{display:none}}
 </style>
 <section class="cm-panel" aria-label="Painel da Comunidade">
     <div class="cm-panel-in">
@@ -659,7 +663,7 @@ main.page.cm.cm-wrap{max-width:1400px;grid-template-columns:minmax(0,700px) 340p
         <p class="f-copy">© <span data-year>2026</span> Fuzion Insights. Todos os direitos reservados.</p>
     </div></footer>
     
-<script src="/site.js"></script>
+<script src="/site.js?v=20261209"></script>
 <script>
 (() => {
 const API = '/.netlify/functions/comunidade', IMGF = '/.netlify/functions/comunidade-img', BASE = '/comunidade';
@@ -1090,16 +1094,17 @@ function paintProf() {
   if (!P) { box.innerHTML = '<div class="cm-empty">Perfil não encontrado. <a href="' + BASE + '/pessoas">Ver todos os perfis</a></div>'; return; }
   const pf = P.perfil, own = !!S.uid && pf.uid === S.uid, m = S.me || {};
   const nome = own ? (m.nome || pf.nome) : pf.nome, user = own ? (m.user !== undefined && m.user !== '' ? m.user : pf.user) : pf.user, fv = own ? (m.fv !== undefined ? m.fv : pf.fv) : pf.fv;
-  const cv = own ? (m.cv !== undefined ? m.cv : pf.cv) : pf.cv, cin = own ? (m.cin !== undefined ? m.cin : pf.cin) : pf.cin;
+  const bio = own ? (m.bio !== undefined ? m.bio : pf.bio) : pf.bio, cv = own ? (m.cv !== undefined ? m.cv : pf.cv) : pf.cv, cin = own ? (m.cin !== undefined ? m.cin : pf.cin) : pf.cin;
   const sg = own ? (pf.sg !== undefined ? pf.sg : m.sg) : pf.sg, sn = own ? (m.sn !== undefined ? m.sn : pf.sn) : pf.sn, ref = user || pf.uid;
   const partic = own ? Object.entries(m.meus || {}).sort((a, b) => b[0] < a[0] ? -1 : 1) : [];
-  box.innerHTML = `<div class="cm-pcard col cm-prof"><div class="cm-cov">${cv ? `<img src="${IMGF}?cv=${encodeURIComponent(pf.uid)}&v=${cv}" alt="" onerror="this.remove()">` : ''}</div><div class="cm-pbody"><div class="cm-pav">${avHTML(pf.uid, nome, fv, 'xl')}</div><div class="cm-pinfo"><h2>${esc(nome)}</h2>${user ? `<a class="cm-handle" href="${profUrl(user)}">@${esc(user)}</a>` : ''}${cin ? `<p class="cm-pmut">${esc(cin)}</p>` : ''}<p class="cm-pstat"><b>${num(pf.n)}</b> ${pf.n === 1 ? 'publicação' : 'publicações'} · <b>${num(sg)}</b> ${sg === 1 ? 'seguidor' : 'seguidores'} · <b>${num(sn)}</b> seguindo</p>${own ? `<p class="cm-pmut">${esc(FZAuth.user.email)} <em>(só você vê)</em></p>` : ''}</div><div class="cm-pbtns">${own ? '<button class="cm-btn ghost" type="button" data-a="edit-prof">' + fzIcon('edit') + 'Editar perfil</button>' : followBtn(pf.uid)}</div></div>
+  box.innerHTML = `<div class="cm-pcard col cm-prof"><div class="cm-cov">${cv ? `<img src="${IMGF}?cv=${encodeURIComponent(pf.uid)}&v=${cv}" alt="" onerror="this.remove()">` : ''}</div><div class="cm-pbody"><div class="cm-pav">${avHTML(pf.uid, nome, fv, 'xl')}</div><div class="cm-pinfo"><h2>${esc(nome)}</h2>${user ? `<a class="cm-handle" href="${profUrl(user)}">@${esc(user)}</a>` : ''}${bio ? `<p class="cm-bio">${esc(bio)}</p>` : ''}${cin ? `<p class="cm-pmut">${esc(cin)}</p>` : ''}<p class="cm-pstat"><b>${num(pf.n)}</b> ${pf.n === 1 ? 'publicação' : 'publicações'} · <b>${num(sg)}</b> ${sg === 1 ? 'seguidor' : 'seguidores'} · <b>${num(sn)}</b> seguindo</p>${own ? `<p class="cm-pmut">${esc(FZAuth.user.email)} <em>(só você vê)</em></p>` : ''}</div><div class="cm-pbtns">${own ? '<button class="cm-btn ghost" type="button" data-a="edit-prof">' + fzIcon('edit') + 'Editar perfil</button>' : followBtn(pf.uid)}</div></div>
 </div>
     ${own ? `<form class="cm-pform" id="cm-pform" hidden novalidate><h4 class="cm-fh">Editar perfil</h4>
       <label>Capa do perfil</label><div class="cm-cov-edit"><div class="cm-cov" id="me-cov-prev">${cv ? `<img src="${IMGF}?cv=${encodeURIComponent(pf.uid)}&v=${cv}" alt="" onerror="this.remove()">` : ''}</div><div class="cm-me-btns" style="margin-top:.6rem"><button class="cm-btn ghost" type="button" id="me-capa">${fzIcon('camera')}${cv ? 'Trocar capa' : 'Enviar capa'}</button>${cv ? '<button class="cm-btn ghost" type="button" id="me-capax">Remover capa</button>' : ''}</div><input type="file" id="me-cfile" accept="image/jpeg,image/png,image/webp" hidden><small id="me-cmsg">Imagem larga (3:1), cortada e reduzida automaticamente.</small></div>
       <div class="cm-me-av">${avHTML(pf.uid, nome, fv, 'xl')}<div><div class="cm-me-btns"><button class="cm-btn ghost" type="button" id="me-foto">${fzIcon('camera')}${fv ? 'Trocar foto' : 'Enviar foto'}</button>${fv ? '<button class="cm-btn ghost" type="button" id="me-fotox">Remover foto</button>' : ''}</div><input type="file" id="me-file" accept="image/jpeg,image/png,image/webp" hidden><small id="me-fmsg">Foto quadrada, reduzida automaticamente.</small></div></div>
       <label for="me-nome">Nome</label><input id="me-nome" maxlength="30" value="${esc(nome)}" placeholder="Como você quer aparecer">
       <label for="me-user">Nome de usuário</label><div class="cm-at"><span>@</span><input id="me-user" maxlength="20" value="${esc(user || '')}" placeholder="seunome" autocapitalize="none" autocomplete="off" spellcheck="false"></div><small>3 a 20 letras minúsculas, números ou _ . O link do seu perfil será ${esc(location.host)}/comunidade/seunome</small>
+      <label for="me-bio">Descrição <span class="cm-hint">(opcional)</span></label><textarea id="me-bio" maxlength="160" rows="2" placeholder="Conte em poucas palavras quem você é">${esc(bio || '')}</textarea><small>Até 160 caracteres. Aparece no seu perfil.</small>
       <label for="me-cid">Cidade</label><input id="me-cid" list="cm-cities" maxlength="40" value="${esc(cin || '')}" placeholder="Ex.: Brasília - DF" autocomplete="off"><small>Usada no painel Online por cidade e no chat local.</small>
       <div class="cm-act"><button class="cm-btn" type="submit" id="me-save">Salvar</button><button class="cm-btn ghost" type="button" id="me-cancel">Cancelar</button></div></form>` : ''}
     <h3 class="cm-sec">Publicações</h3>
@@ -1124,8 +1129,8 @@ function paintProf() {
       else if (removeFoto) { const r = await api({ acao: 'foto', remover: true }); if (!r.ok) return say(r.erro); S.me.fv = 0; FZAuth.setAv(0); }
       if (novaCapa) { const rc = await api({ acao: 'capa', img: novaCapa }); if (!rc.ok) return say(rc.erro); S.me.cv = rc.cv; }
       else if (removeCapa) { const rc = await api({ acao: 'capa', remover: true }); if (!rc.ok) return say(rc.erro); S.me.cv = 0; }
-      const r = await api({ acao: 'perfil', nome: $c('me-nome').value, user: $c('me-user').value, cidade: $c('me-cid').value }); if (!r.ok) return say(r.erro);
-      S.me.nome = r.nome; S.me.user = r.user; S.me.cin = r.cin || ''; S.me.cid = r.cid || ''; if (S.me.cid && !O.cv) { O.cv = S.me.cid; O.cvn = S.me.cin; } bump(); toast('Perfil atualizado.'); presence(true);
+      const r = await api({ acao: 'perfil', nome: $c('me-nome').value, user: $c('me-user').value, cidade: $c('me-cid').value, bio: $c('me-bio').value }); if (!r.ok) return say(r.erro);
+      S.me.nome = r.nome; S.me.user = r.user; S.me.cin = r.cin || ''; S.me.cid = r.cid || ''; S.me.bio = r.bio || ''; if (S.me.cid && !O.cv) { O.cv = S.me.cid; O.cvn = S.me.cin; } bump(); toast('Perfil atualizado.'); presence(true);
       if (!/\/comunidade\/perfil\/?$/.test(location.pathname)) history.replaceState(null, '', profUrl(r.user || S.uid));   // o endereço acompanha o novo @
       await loadProf(S.uid); S.items = []; S.ok = false; pform.hidden = true; paintProf(); paintCompose();   // o formulário some ao salvar
     } finally { btn.disabled = false; }

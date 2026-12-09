@@ -519,3 +519,8 @@ a.chip:hover,a.chip:focus-visible{background:#fff;border-color:var(--gold-d);col
 
 /* ao puxar o rodapé para cima não aparece faixa branca: o fundo atrás do documento é preto */
 html{background:#050B18}
+
+/* cabeçalho no computador: logo, nome e seções à esquerda; Assine, conta e menu à direita; ocupa a largura toda (sem vazios nas laterais) */
+.hd-bar{max-width:none;padding:0 1.2rem}
+.hd-tabs{flex:0 1 auto;justify-content:flex-start;gap:2px;margin-left:.4rem}
+.hd-tabs a{flex:0 0 auto;padding:0 clamp(.9rem,1.5vw,2.1rem)}
