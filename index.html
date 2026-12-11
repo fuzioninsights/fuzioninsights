@@ -784,10 +784,15 @@
 
         /* barra vertical (estilo portal): ícones quadrados */
         .rail{display:none}
+        .rail-bg{display:none}
         @media(min-width:900px){
-            body.has-rail>*:not(.top-fixed):not(.rail):not(.rail-dr):not(script):not(style):not(.site-footer){box-sizing:border-box;padding-left:max(var(--gutter,2rem),74px);padding-right:max(var(--gutter,2rem),74px)}
-            .rail{display:flex;flex-direction:column;align-items:center;gap:.35rem;position:fixed;left:0;top:var(--nav-h,0px);bottom:var(--rail-b,0px);width:60px;padding:.5rem 0 .7rem;background:#050B18;border-right:1px solid rgba(47,128,237,.55);box-shadow:0 0 22px rgba(47,128,237,.25);z-index:101}
-            .rail-logo{display:block;flex:none;width:44px;height:calc(var(--lg,0) * 44px);margin-bottom:calc(var(--lg,0) * .45rem);opacity:var(--lg,0);overflow:hidden;pointer-events:none}
+            body.has-rail{position:relative}
+            .rail-bg{display:block;position:absolute;left:0;top:0;bottom:var(--ft-h,0px);width:60px;background:#050B18;border-right:1px solid rgba(47,128,237,.55);box-shadow:0 0 22px rgba(47,128,237,.25);z-index:90;pointer-events:none}
+        }
+        @media(min-width:900px){
+            body.has-rail>*:not(.top-fixed):not(.rail):not(.rail-bg):not(.rail-dr):not(script):not(style):not(.site-footer){box-sizing:border-box;padding-left:max(var(--gutter,2rem),74px);padding-right:max(var(--gutter,2rem),74px)}
+            .rail{display:flex;flex-direction:column;align-items:center;gap:.35rem;position:fixed;left:0;top:0;bottom:0;width:60px;padding:calc(var(--hb,0px) + .6rem) 0 calc(var(--rail-b,0px) + .7rem);background:#050B18;border-right:1px solid rgba(47,128,237,.55);box-shadow:0 0 22px rgba(47,128,237,.25);z-index:95}   /* contínua: por baixo do cabeçalho e do rodapé, sem vãos */
+            .rail-logo{display:none!important;flex:none;width:44px;height:calc(var(--lg,0) * 44px);margin-bottom:calc(var(--lg,0) * .45rem);opacity:var(--lg,0);overflow:hidden;pointer-events:none}
             .rail-logo.on{pointer-events:auto;cursor:pointer}
             .rail-logo img{display:block;width:44px;height:44px;object-fit:cover;box-shadow:0 0 0 1px #2F80ED,0 0 12px rgba(47,128,237,.6)}
             .rail-sp{flex:1}
@@ -880,10 +885,17 @@
         .cmty-tag.o{background:rgba(155,168,196,.14);border-color:rgba(155,168,196,.45);color:#C5D2EA}.cmty-nav{display:flex;gap:.3rem}.cmty-nav button{width:28px;height:28px;border:1px solid rgba(47,128,237,.5);background:transparent;color:#8DB8FF;font:700 1rem/1 'Inter',sans-serif;cursor:pointer;border-radius:0}
         .cmty-nav button:hover{background:rgba(47,128,237,.22);color:#fff;border-color:#6FA8FF}
         @media(max-width:860px){.cmty-nav{display:none}}
-        html{background:#050B18}
+        html{background:#050B18;overscroll-behavior-y:none}
+        .cmty-th{position:relative}.cmty-th .cmty-tag{position:absolute;top:6px;left:6px;z-index:1;background:rgba(5,11,24,.86)}
         @media(min-width:900px){body.has-rail .mega{padding-left:60px;box-sizing:border-box}}   /* o menu das seções não fica por baixo da barra lateral */
         html,body{overflow-x:clip}
         .tvrow .cmty-grid>.cmty-card{flex:0 0 218px!important;width:218px!important;max-width:218px!important}
+        @media(max-width:860px){
+            .tvrow>*{min-width:0;max-width:100%}
+            .tvrow .cmty{flex:0 0 auto!important;height:auto!important;width:100%;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+            .tvrow .cmty-grid{display:flex!important;grid-template-columns:none!important;grid-auto-columns:unset!important;grid-auto-flow:unset!important;gap:.6rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;min-width:0}
+            .tvrow .cmty-grid>.cmty-card{scroll-snap-align:start}
+        }
         @media(max-width:860px){.tvrow .cmty-grid>.cmty-card{flex:0 0 min(236px,76vw)!important;width:min(236px,76vw)!important;max-width:none!important}.tvrow .cmty-th{display:block!important;width:100%;height:auto;aspect-ratio:16/9;background-size:cover;background-position:center}}
         @keyframes fzflash{0%,100%{box-shadow:0 0 0 0 rgba(47,128,237,0)}30%{box-shadow:0 0 0 3px rgba(47,128,237,.9),0 0 26px rgba(47,128,237,.7)}}
         .flash{animation:fzflash 1.6s ease}
@@ -923,6 +935,7 @@
 
     <div class="ad-band" data-ad="top"></div>
 
+    <div class="rail-bg" aria-hidden="true"></div>
     <nav class="rail" id="rail" aria-label="Atalhos do portal">
         <a class="rail-logo" href="#" data-go="top" aria-label="Voltar ao topo"><img src="logo-quadrado.png" alt="" width="42" height="42"></a>
         <button type="button" class="rail-b tv" data-dr="tv" aria-expanded="false" aria-controls="rail-dr" title="Assistir à Fuzion TV"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="1"/><path d="M8 21h8M12 18v3M9 2l3 3 3-3"/></svg>TV</button>
@@ -1873,7 +1886,8 @@
                 const rodape = pet ? `<span class="cmty-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${vis}%"></i></span><span class="cmty-n"><b>${num(n)}</b> de ${num(meta)} assinaturas necessárias</span>`
                     : vot ? `<span class="cmty-n"><b>${num(n)}</b> ${n === 1 ? 'voto' : 'votos'} · ${enc ? 'encerrada' : 'encerra em ' + String(x.fim || '').split('-').reverse().join('/')}</span>`
                     : `<span class="cmty-n">${x.lk ? `<b>${num(x.lk)}</b> ${x.lk === 1 ? 'curtida' : 'curtidas'}` : 'Participe da conversa'}${x.cm ? ` · <b>${num(x.cm)}</b> ${x.cm === 1 ? 'comentário' : 'comentários'}` : ''}</span>`;
-                return `<a class="cmty-card ${cl}" href="/comunidade/${x.tipo}/${esc(x.id)}">${x.img ? `<span class="cmty-th" style="background-image:url(/.netlify/functions/comunidade-img?id=${esc(x.id)}&v=${x.ed || x.t})"></span>` : ''}<small><em class="cmty-tag ${cl}">${fzIcon(ic)}${tag}</em> ${esc(x.autor || 'Assinante')} · ${when(x.t)}</small><strong>${esc(head)}</strong>${rodape}</a>`;
+                const etq = `<em class="cmty-tag ${cl}">${fzIcon(ic)}${tag}</em>`;
+                return `<a class="cmty-card ${cl}" href="/comunidade/${x.tipo}/${esc(x.id)}">${x.img ? `<span class="cmty-th" style="background-image:url(/.netlify/functions/comunidade-img?id=${esc(x.id)}&v=${x.ed || x.t})">${etq}</span>` : `<small class="cmty-top">${etq}</small>`}<small>${esc(x.autor || 'Assinante')} · ${when(x.t)}</small><strong>${esc(head)}</strong>${rodape}</a>`;
             };
             const cta = (txt) => `<div class="cmty-empty">${txt}<br><a class="cmty-cta" href="/comunidade">Ir para a Comunidade</a></div>`;
             const cards = CM.bad ? cta('Petições, votações e publicações dos assinantes da Fuzion Insights. Participe e dê voz à sua opinião.')
@@ -2209,7 +2223,7 @@
             const top = Math.max(0, Math.round(vis ? tk.getBoundingClientRect().top : hdr.getBoundingClientRect().bottom));
             navMax = Math.max(navMax, top, hdr.offsetHeight - (vis ? tk.offsetHeight : 0), 1);
             const lg = Math.min(1, Math.max(0, 1 - top / navMax)), ft = document.querySelector('.site-footer'), rb = ft ? Math.max(0, Math.round(innerHeight - ft.getBoundingClientRect().top)) : 0, st = document.documentElement.style;
-            st.setProperty('--hb', Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) + 'px'); if (innerWidth < 900) return;
+            st.setProperty('--hb', Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) + 'px'); st.setProperty('--ft-h', (ft ? ft.offsetHeight : 0) + 'px'); if (innerWidth < 900) return;
             st.setProperty('--nav-h', top + 'px'); st.setProperty('--lg', lg.toFixed(2)); st.setProperty('--rail-b', rb + 'px');
             const lo = rail.querySelector('.rail-logo'); if (lo) lo.classList.toggle('on', lg > .85);
         };

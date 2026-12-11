@@ -81,7 +81,7 @@
 @media(max-width:560px){.cm-form .row2{grid-template-columns:1fr}.cm-stats{grid-template-columns:1fr 1fr 1fr}.cm-tab{padding:.5rem .8rem}}
 
 /* ===== visual profissional ===== */
-body{background:#F2F6FC}
+html{background:#050B18;overscroll-behavior-y:none}body{background:#F2F6FC}
 .cm.page{max-width:980px;padding-top:1.4rem}
 .cm-tabs{background:#fff;border:1px solid #DDE5F3;border-radius:14px;padding:.35rem;gap:.25rem;box-shadow:0 10px 26px -20px rgba(15,35,80,.6);margin:-2.2rem 0 1.4rem;position:relative;z-index:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .cm-tabs::-webkit-scrollbar{display:none}
@@ -611,6 +611,17 @@ main.page.cm.cm-wrap{max-width:1400px;grid-template-columns:minmax(0,700px) 340p
 .cm-prow>.cm-btn,.cm-prow>button{flex:none;white-space:nowrap;padding:.5rem .85rem}
 .cm-pbody{flex-wrap:wrap}.cm-pbtns{margin-left:auto;flex:none;padding-top:.7rem}
 @media(max-width:560px){.cm-pbody{flex-direction:column;align-items:flex-start}.cm-pbtns{margin-left:0;padding-top:0}.cm-pbtns .cm-btn{flex:none;width:auto;min-width:110px;white-space:nowrap}.cm-prow{padding:.7rem .75rem;gap:.5rem}.cm-prow .cm-who em{display:none}}
+/* v19: menos espaço entre o painel e a rede; painel mais baixo no celular; texto do chat legível */
+main.page.cm.cm-wrap{margin-top:1rem}
+@media(max-width:560px){main.page.cm.cm-wrap{margin-top:.5rem}.cm-panel{padding:.9rem var(--gutter,1.1rem) .8rem}.cm-psub{display:none}.cm-rc{flex-basis:200px}main.page.cm .cm-tabs{margin-top:0}}
+.cm-onl-city{color:#E3ECFF}.cm-onl-city p{color:#E3ECFF}.cm-onl-city .lk{color:#9CC4FF}
+/* v18: painel do topo ocupa a largura, imagens do feed proporcionais, abas do perfil */
+.cm-panel .cm-panel-in{max-width:1560px!important}
+@media(min-width:561px){.cm-rc{flex:0 0 clamp(240px,17.5vw,310px)}}
+.cm-img{width:100%;max-width:540px;aspect-ratio:16/9;max-height:none!important;height:auto;object-fit:cover}
+.cm-ptabs{display:flex;gap:0;margin:1.2rem 0 .8rem;border:1px solid #CFD9EA;background:#fff}
+.cm-ptabs button{flex:1;padding:.7rem .5rem;background:#fff;border:0;font:700 .85rem 'Inter',sans-serif;color:#334155;cursor:pointer;border-radius:0}
+.cm-ptabs button+button{border-left:1px solid #CFD9EA}.cm-ptabs button.on{background:#EAF2FF;color:#1D4ED8;box-shadow:inset 0 -3px 0 #2F80ED}
 </style>
 <section class="cm-panel" aria-label="Painel da Comunidade">
     <div class="cm-panel-in">
@@ -760,17 +771,24 @@ function paintPanel() {
   if (!L) { tr.innerHTML = '<p class="cm-pe">Carregando…</p>'; dots.innerHTML = ''; return; }
   if (!L.length) { tr.innerHTML = '<p class="cm-pe">Ainda não há nada por aqui. Seja o primeiro a criar!</p>'; dots.innerHTML = ''; return; }
   tr.innerHTML = L.map(recCard).join('');
-  dots.innerHTML = L.map((_, i) => `<button type="button" aria-label="Ir para o item ${i + 1}" data-dot="${i}"></button>`).join('');
-  marcaDots(); startAuto();
+  dots.innerHTML = ''; marcaDots(); startAuto();
 }
 const passo = () => { const c = $c('cm-track').children[0]; return c ? c.offsetWidth + 14 : 264; };
-function marcaDots() { const tr = $c('cm-track'), dots = $c('cm-dots'), i = Math.round(tr.scrollLeft / passo()), max = tr.scrollWidth - tr.clientWidth, n = tr.children.length, k = max <= 4 ? 0 : (tr.scrollLeft + 6 >= max ? n - 1 : Math.min(n - 1, i)); dots.hidden = max <= 4; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === k)); }
+const vis = () => { const tr = $c('cm-track'); return Math.max(1, Math.floor((tr.clientWidth + 14) / passo())); };
+const posN = () => Math.max(1, $c('cm-track').children.length - vis() + 1);   // quantas posições o carrossel realmente tem
+function marcaDots() {   // um traço por posição: o destaque avança de um em um, sem pular para o último
+  const tr = $c('cm-track'), dots = $c('cm-dots'), n = posN(), max = tr.scrollWidth - tr.clientWidth;
+  if (dots.children.length !== n) dots.innerHTML = Array.from({ length: n }, (_, i) => `<button type="button" aria-label="Ir para a posição ${i + 1}" data-dot="${i}"></button>`).join('');
+  const k = max <= 4 ? 0 : (tr.scrollLeft + 6 >= max ? n - 1 : Math.min(n - 1, Math.round(tr.scrollLeft / passo())));
+  dots.hidden = n <= 1 || max <= 4; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === k));
+}
+addEventListener('resize', () => { try { marcaDots(); } catch (e) {} });
 function startAuto() {
   clearInterval(autoTm); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   autoTm = setInterval(() => {
     const tr = $c('cm-track'); if (pausado || document.hidden || tr.children.length < 2) return;
     const max = tr.scrollWidth - tr.clientWidth; if (max <= 4) return;
-    tr.scrollTo({ left: tr.scrollLeft + 6 >= max ? 0 : Math.min(max, (Math.round(tr.scrollLeft / passo()) + 1) * passo()), behavior: 'smooth' });
+    const n = posN(), i = Math.round(tr.scrollLeft / passo()); tr.scrollTo({ left: (tr.scrollLeft + 6 >= max || i + 1 >= n) ? 0 : (i + 1) * passo(), behavior: 'smooth' });
   }, 3800);
 }
 async function loadPanel() {
@@ -885,7 +903,7 @@ function card(it) {
         : `<button type="button" class="cm-opt" data-a="vote" data-id="${it.id}" data-op="${i}"><span>${esc(o)}</span></button>`;
     }).join('') + `${barHTML(p, 'cm-prog')}<div class="cm-cnt"><span class="cm-pct">${p.lbl}</span><b>${num(total)}</b> de ${num(p.meta)} votos · ${enc ? '<span class="cm-end">Encerrada</span>' : 'encerra em ' + dmy(it.fim)}</div>`;
   } else body = `${txtOf(it)}${quoteOf(it)}${coverOf(it)}`;
-  const acts = `<div class="cm-acts2"><button type="button" class="${liked(it) ? 'on' : ''}" data-a="like" data-id="${it.id}" aria-pressed="${liked(it)}">${fzIcon('heart')}<span>${num(likeN(it))}</span><em>${liked(it) ? 'Curtido' : 'Curtir'}</em></button><button type="button" class="${S.open.has(it.id) ? 'on' : ''}" data-a="com" data-id="${it.id}" aria-expanded="${S.open.has(it.id)}">${fzIcon('lines')}<span>${num(it.cm)}</span><em>Comentar</em></button><button type="button" data-a="share" data-id="${it.id}">${fzIcon('share')}<span>${num(it.rpn)}</span><em>Compartilhar</em></button></div>`;
+  const acts = `<div class="cm-acts2"><button type="button" class="${liked(it) ? 'on' : ''}" data-a="like" data-id="${it.id}" aria-pressed="${liked(it)}">${fzIcon('like')}<span>${num(likeN(it))}</span><em>${liked(it) ? 'Curtido' : 'Curtir'}</em></button><button type="button" class="${S.open.has(it.id) ? 'on' : ''}" data-a="com" data-id="${it.id}" aria-expanded="${S.open.has(it.id)}">${fzIcon('lines')}<span>${num(it.cm)}</span><em>Comentar</em></button><button type="button" data-a="share" data-id="${it.id}">${fzIcon('share')}<span>${num(it.rpn)}</span><em>Compartilhar</em></button></div>`;
   return `<article class="cm-card" id="i-${it.id}" data-t="${it.tipo}"><header class="cm-ch2"><a class="cm-who" href="${profUrl(refOf(it))}">${avHTML(it.u, it.autor, it.fv)}<span><b>${esc(it.autor || 'Assinante')}</b><em>${it.uh ? '@' + esc(it.uh) + ' · ' : ''}${fmt(it.t)}${it.ed ? ' · editado' : ''}</em></span></a><em class="cm-type ${it.tipo}">${fzIcon(it.rp ? 'share' : it.tipo)}${it.rp ? 'Compartilhou' : TIPO_NOME[it.tipo]}</em>${menuHTML(it, own, adm)}</header><div class="cm-bd">${body}${sign}</div>${acts}<div class="cm-com"${S.open.has(it.id) ? '' : ' hidden'}>${S.open.has(it.id) ? comHTML(it) : ''}</div></article>`;
 }
 function clampCheck(root) {   // mostra "Ler mais" só onde o texto passa de 3 linhas
@@ -1107,11 +1125,12 @@ function paintProf() {
       <label for="me-bio">Descrição <span class="cm-hint">(opcional)</span></label><textarea id="me-bio" maxlength="160" rows="2" placeholder="Conte em poucas palavras quem você é">${esc(bio || '')}</textarea><small>Até 160 caracteres. Aparece no seu perfil.</small>
       <label for="me-cid">Cidade</label><input id="me-cid" list="cm-cities" maxlength="40" value="${esc(cin || '')}" placeholder="Ex.: Brasília - DF" autocomplete="off"><small>Usada no painel Online por cidade e no chat local.</small>
       <div class="cm-act"><button class="cm-btn" type="submit" id="me-save">Salvar</button><button class="cm-btn ghost" type="button" id="me-cancel">Cancelar</button></div></form>` : ''}
-    <h3 class="cm-sec">Publicações</h3>
-    <div id="cm-plist">${P.itens.length ? P.itens.map(card).join('') : `<div class="cm-empty">${own ? 'Você ainda não publicou nada. Use o Feed para criar a sua primeira publicação, petição ou votação.' : 'Ainda não há publicações por aqui.'}</div>`}</div>
-    ${own ? `<h3 class="cm-sec">Minhas participações</h3><div class="cm-pcard col">${partic.length ? partic.slice(0, 30).map(([id, v]) => `<div class="cm-li"><span><small>${TIPO_NOME[v.tp] || ''}</small>${esc(v.ti)}</span></div>`).join('') : '<p class="cm-pmut" style="margin:0">Você ainda não participou de nada.</p>'}</div>
+    ${own ? '<div class="cm-ptabs" role="tablist"><button type="button" class="on" data-pt="pub">Publicações</button><button type="button" data-pt="par">Minhas participações</button></div>' : '<h3 class="cm-sec">Publicações</h3>'}
+    <div id="cm-ptab-pub"><div id="cm-plist">${P.itens.length ? P.itens.map(card).join('') : `<div class="cm-empty">${own ? 'Você ainda não publicou nada. Use o Feed para criar a sua primeira publicação, petição ou votação.' : 'Ainda não há publicações por aqui.'}</div>`}</div></div>
+    ${own ? `<div id="cm-ptab-par" hidden><div class="cm-pcard col">${partic.length ? partic.slice(0, 30).map(([id, v]) => `<div class="cm-li"><span><small>${TIPO_NOME[v.tp] || ''}</small>${esc(v.ti)}</span></div>`).join('') : '<p class="cm-pmut" style="margin:0">Você ainda não participou de nada.</p>'}</div></div>
       <p class="cm-pmut" style="margin:1rem 0 0">${S.plano ? `Assinante <b>${esc(S.plano.plano ? S.plano.plano.charAt(0).toUpperCase() + S.plano.plano.slice(1) : '')}</b> · acesso até <b>${dmy(S.plano.ate)}</b>` : 'Conta gratuita: você pode assinar, votar, curtir, comentar e seguir. <a href="/assine">Assine</a> para publicar.'}</p>` : ''}`;
   clampCheck(box); reopenCom();
+  box.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { box.querySelectorAll('[data-pt]').forEach(x => x.classList.toggle('on', x === b)); $c('cm-ptab-pub').hidden = b.dataset.pt !== 'pub'; $c('cm-ptab-par').hidden = b.dataset.pt !== 'par'; });
   if (!own) return;
   const pform = $c('cm-pform'); let novaFoto = '', removeFoto = false, novaCapa = '', removeCapa = false;
   box.querySelector('[data-a="edit-prof"]').onclick = () => { pform.hidden = !pform.hidden; if (!pform.hidden) $c('me-nome').focus(); };
@@ -1155,6 +1174,7 @@ document.addEventListener('click', async e => { if (!e.target.closest('[data-log
 const CIDADES = ['Brasília - DF', 'Taguatinga - DF', 'Ceilândia - DF', 'Águas Claras - DF', 'São Paulo - SP', 'Rio de Janeiro - RJ', 'Belo Horizonte - MG', 'Salvador - BA', 'Fortaleza - CE', 'Recife - PE', 'Porto Alegre - RS', 'Curitiba - PR', 'Manaus - AM', 'Belém - PA', 'Goiânia - GO', 'Florianópolis - SC', 'Vitória - ES', 'Campinas - SP', 'São Luís - MA', 'Natal - RN', 'João Pessoa - PB', 'Maceió - AL', 'Aracaju - SE', 'Teresina - PI', 'Cuiabá - MT', 'Campo Grande - MS', 'Porto Velho - RO', 'Rio Branco - AC', 'Macapá - AP', 'Boa Vista - RR', 'Palmas - TO', 'Santos - SP', 'Ribeirão Preto - SP', 'Uberlândia - MG', 'Joinville - SC', 'Londrina - PR', 'Niterói - RJ', 'Anápolis - GO'];
 const FBC = 'https://fuzion-insights-default-rtdb.firebaseio.com/comunidade', ONL_TTL = 660000;   // lê chat e online direto do Firebase (não gasta créditos do Netlify)
 const O = { open: false, direct: true, edit: false, sc: 'g', cv: '', cvn: '', list: { g: null, c: null }, n: 0, cities: [], chat: { g: [], c: [] }, tick: 0 };
+const slugC = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 const myCid = () => (S.me && S.me.cid) || '';
 const onlHosts = () => document.querySelectorAll('[data-onlhost]');
 const roomOf = sc => sc === 'g' ? 'global' : 'c-' + O.cv;
@@ -1174,8 +1194,9 @@ function onlPaint() {                      // estrutura (abas, cidade, botão, c
     const cy = q('[data-city]'); cy.hidden = O.sc !== 'c';
     if (O.sc === 'c') {
       const chips = (O.cities || []).map(c => `<button type="button" class="cm-chip${O.cv === c.cid ? ' on' : ''}" data-oa="viewc" data-c="${esc(c.cid)}" data-n="${esc(c.cin)}">${esc(c.cin)} · ${c.n}</button>`).join('');
-      cy.innerHTML = mine ? `<p>Sua cidade: <b>${esc(S.me.cin)}</b> · <button type="button" class="lk" data-oa="chcity">trocar</button></p>${O.cv && O.cv !== mine ? `<p>Você está vendo <b>${esc(O.cvn)}</b>. <button type="button" class="lk" data-oa="viewc" data-c="${esc(mine)}" data-n="${esc(S.me.cin)}">voltar à minha cidade</button></p>` : ''}${chips ? `<div class="cm-chips">${chips}</div>` : ''}`
-        : `<p>Informe sua cidade para ver quem está online por perto e conversar no chat local.</p><form class="cm-cityf" data-cityf><input list="cm-cities" maxlength="40" placeholder="Ex.: Brasília - DF" aria-label="Sua cidade"><button type="submit" class="cm-btn sm">Salvar</button></form>${chips ? `<div class="cm-chips">${chips}</div>` : ''}`;
+      cy.innerHTML = `<p>${mine ? `Sua cidade: <b>${esc(S.me.cin)}</b>${O.cv && O.cv !== mine ? ` · <button type="button" class="lk" data-oa="viewc" data-c="${esc(mine)}" data-n="${esc(S.me.cin)}">ver a minha</button>` : ''}` : 'Busque uma cidade para ver quem está online por lá.'}</p>
+        <form class="cm-cityf" data-cityf><input list="cm-cities" maxlength="40" placeholder="Ex.: Brasília - DF" aria-label="Buscar cidade"><button type="submit" class="cm-btn sm">Buscar</button></form>
+        <p><button type="button" class="lk" data-oa="setcity">${mine ? 'Trocar minha cidade pela digitada' : 'Definir a cidade digitada como a minha'}</button></p>${chips ? `<div class="cm-chips">${chips}</div>` : ''}`;
     }
     const inp = q('[data-chatf] input'), podeCidade = O.sc === 'g' || (mine && O.cv === mine);
     inp.disabled = !podeCidade; inp.placeholder = !FZAuth.user ? 'Entre para participar do chat' : podeCidade ? 'Escreva uma mensagem…' : (mine ? 'Você só escreve no chat da sua cidade' : 'Defina sua cidade para conversar');
@@ -1260,6 +1281,12 @@ document.addEventListener('click', async e => {
   if (a === 'chat') { O.open = true; onlPaint(); await Promise.all([onlFetchChat(), onlFetchList()]); onlPaint(); const i = document.querySelector('[data-chatf] input:not(:disabled)'); if (i) i.focus(); return; }
   if (a === 'sc') { if (O.sc !== b.dataset.sc) await onlGo(b.dataset.sc); return; }
   if (a === 'viewc') { O.sc = 'c'; O.cv = b.dataset.c; O.cvn = b.dataset.n; O.chat.c = []; O.list.c = null; onlPaint(); await Promise.all([onlFetchList(), onlFetchChat()]); onlPaint(); return; }
+  if (a === 'setcity') {   // define a cidade digitada como a cidade do usuário (precisa de login)
+    const host = b.closest('[data-onlhost]'), v = ((host && host.querySelector('[data-cityf] input')) || {}).value; const nome = (v || '').trim();
+    if (nome.length < 2) return say('cidade'); if (!(await ensureLogin())) return;
+    const r = await api({ acao: 'presenca', cidade: nome }); if (!r.ok) return say(r.erro);
+    await loadMe(); O.edit = false; O.cv = myCid(); O.cvn = (S.me && S.me.cin) || ''; O.chat.c = []; O.list.c = null; onlPaint(); await Promise.all([onlFetchList(), onlFetchChat()]); onlPaint(); toast('Cidade salva.'); return;
+  }
   if (a === 'chcity') { O.edit = true; onlPaint(); const i = document.querySelector('[data-cityf] input'); if (i) i.focus(); return; }   // mostra o campo para digitar outra cidade
   if (a === 'delmsg') { const room = roomOf(O.sc), r = await api({ acao: 'chat_excluir', sala: room, id: b.dataset.id }); if (!r.ok) return say(r.erro); O.chat[O.sc] = (O.chat[O.sc] || []).filter(m => m.id !== b.dataset.id); onlPaintMsgs(); }
 });
@@ -1274,9 +1301,7 @@ document.addEventListener('submit', async e => {
   const cf = e.target.closest('[data-cityf]');
   if (cf) {
     e.preventDefault(); const v = cf.querySelector('input').value.trim(); if (v.length < 2) return say('cidade');
-    if (!(await ensureLogin())) return;
-    const r = await api({ acao: 'presenca', cidade: v }); if (!r.ok) return say(r.erro);
-    await loadMe(); O.edit = false; O.cv = myCid(); O.cvn = (S.me && S.me.cin) || ''; O.chat.c = []; O.list.c = null; onlPaint(); await Promise.all([onlFetchList(), onlFetchChat()]); onlPaint(); toast('Cidade salva.'); return;
+    O.sc = 'c'; O.cv = slugC(v); O.cvn = v; O.chat.c = []; O.list.c = null; onlPaint(); await Promise.all([onlFetchList(), onlFetchChat()]); onlPaint(); return;
   }
   const f = e.target.closest('[data-chatf]'); if (!f) return; e.preventDefault();
   const inp = f.querySelector('input'), t = inp.value.trim(); if (!t) return;

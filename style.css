@@ -522,5 +522,11 @@ html{background:#050B18}
 
 /* cabeçalho no computador: logo, nome e seções à esquerda; Assine, conta e menu à direita; ocupa a largura toda (sem vazios nas laterais) */
 .hd-bar{max-width:none;padding:0 1.2rem}
-.hd-tabs{flex:0 1 auto;justify-content:flex-start;gap:2px;margin-left:.4rem}
-.hd-tabs a{flex:0 0 auto;padding:0 clamp(.9rem,1.5vw,2.1rem)}
+.hd-tabs{flex:1 1 auto;justify-content:flex-end;gap:2px;margin:0 .6rem 0 .4rem}
+.hd-tabs a{flex:0 0 auto;padding:0 1rem}
+
+@media(min-width:900px){body.has-rail .hd-bar{padding-left:2px}}   /* logo do cabeçalho na mesma posição da logo da barra lateral */
+
+html{overscroll-behavior-y:none}   /* sem 'elástico' nas pontas: nunca aparece faixa branca ao puxar o rodapé */
+
+.site-footer{position:relative;z-index:96;box-shadow:0 100vh 0 0 #050B18}   /* se o navegador "puxar" além do fim, abaixo do rodapé é preto */
